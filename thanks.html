@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank You — ClawHub</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;font-family:'Inter',system-ui,sans-serif;background:#0B1120;color:#E2E8F0}
+.gradient{background:linear-gradient(90deg,#22D3EE,#67E8F9);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;padding:14px 24px;border-radius:12px;font-weight:700;cursor:pointer;background:linear-gradient(90deg,#06B6D4,#22D3EE);color:#0B1120;transition:.15s;font-size:15px;text-decoration:none}
+.btn:hover{filter:brightness(1.1);transform:scale(1.02)}
+</style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+<div style="max-width:520px;width:100%;text-align:center">
+  <div style="width:64px;height:64px;border-radius:50%;background:rgba(52,211,153,.15);display:flex;align-items:center;justify-content:center;margin:0 auto 20px;font-size:28px">✓</div>
+  <h1 style="font-size:30px;margin:0 0 6px"><span class="gradient">Payment Confirmed</span></h1>
+  <p style="color:#94A3B8;margin:0 0 24px;font-size:15px">Thanks for your purchase. Your app is ready below.</p>
+
+  <div id="box" style="background:linear-gradient(145deg,#0F172A,#1E293B);border:1px solid rgba(34,211,238,.15);border-radius:16px;padding:24px;display:none">
+    <h2 id="appTitle" style="margin:0 0 8px;font-size:20px"></h2>
+    <p id="appSub" style="color:#94A3B8;font-size:13px;margin:0 0 16px"></p>
+    <a id="dlBtn" href="#" download class="btn">Download Your App</a>
+    <div style="margin-top:14px;text-align:left">
+      <p style="color:#94A3B8;font-size:12px;margin:0 0 4px"><strong style="color:#E2E8F0">How to use:</strong></p>
+      <ol style="color:#94A3B8;font-size:12px;margin:0;padding-left:18px;line-height:1.6">
+        <li>Click the download button above.</li>
+        <li>Save the <code>.html</code> file to your computer.</li>
+        <li>Double-click to open in your browser. No internet required.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div id="oops" style="display:none;color:#F87171;margin-top:20px">
+    Something went wrong with the redirect. Contact support on Discord.
+  </div>
+
+  <div style="margin-top:24px"><a href="index.html" style="color:#22D3EE;font-size:13px;text-decoration:none">← Back to ClawHub Store</a></div>
+</div>
+<script>
+(function(){
+  var m=location.hash.match(/^#paid=(.+)$/);
+  if(!m){document.getElementById("oops").style.display="block";return;}
+  var app=m[1];
+  document.getElementById("appTitle").textContent=app.replace(/-/g,' ').replace(/\w/g,c=>c.toUpperCase());
+  document.getElementById("appSub").textContent="Your single-file micro-app is ready."; 
+  document.getElementById("dlBtn").href="./"+app+"/index.html";
+  document.getElementById("dlBtn").setAttribute("download", app+".html");
+  document.getElementById("box").style.display="block";
+})();
+</script>
+</body>
+</html>
