@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebhookForge — Payload Builder &amp; Inspector</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b1120;color:#c7d7e8;line-height:1.5}
+.wrap{max-width:1200px;margin:0 auto;padding:24px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+h1{margin:0;color:#fff;font-size:24px;display:flex;align-items:center;gap:10px}
+.badge{background:#00e5ff;color:#0b1120;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800}
+.sub{color:#6b8fa8;font-size:14px;margin-top:2px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.btn{border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:13px;background:#00e5ff;color:#0b1120;transition:opacity .15s}
+.btn:hover{opacity:.85}.btn.secondary{background:#0e3451;color:#b6d6f0}.btn.secondary:hover{background:#154e78}
+.btn.danger{background:#3a1a1a;color:#ff6b6b}.btn.danger:hover{background:#5a2a2a}
+.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:16px}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+.panel{background:#111c2e;border:1px solid #183044;border-radius:12px;padding:14px}
+.panel h3{margin:0 0 10px;color:#fff;font-size:14px;display:flex;align-items:center;gap:8px}
+label{font-size:12px;color:#8fa8bf;display:block;margin-bottom:4px;margin-top:10px}
+input[type=text],input[type=url],select,textarea{width:100%;padding:8px 10px;border-radius:6px;border:1px solid #223;background:#0b1120;color:#c7d7e8;font-size:13px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#00e5ff}
+textarea{min-height:180px;resize:vertical;font-family:'SF Mono',Monaco,Consolas,monospace;font-size:12px}
+.half{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hmac-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+@media(max-width:600px){.half,.hmac-row{grid-template-columns:1fr}}
+.copybar{display:flex;align-items:center;gap:8px;margin-top:8px}
+.copybar input{flex:1;font-family:'SF Mono',Monaco,Consolas,monospace;font-size:12px}
+.copybar button{font-size:12px;padding:6px 10px}
+.output{background:#0b1120;border:1px solid #223;border-radius:8px;padding:12px;min-height:140px;white-space:pre-wrap;font-family:'SF Mono',Monaco,Consolas,monospace;font-size:12px;overflow:auto}
+.ok{color:#2ecc71}.err{color:#ff6b6b}.warn{color:#f5a623}.info{color:#00e5ff}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tab{background:#0e3451;color:#8fa8bf;border:0;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.tab.active{background:#00e5ff;color:#0b1120}
+.hidden{display:none}
+.footer{font-size:11px;color:#6b8fa8;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>WebhookForge <span class="badge">v1</span></h1>
+      <div class="sub">Build, sign, and inspect webhook payloads before they hit your endpoint.</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" onclick="generatePayload()">Generate Payload</button>
+      <button class="btn secondary" onclick="generateCurl()">Copy cURL</button>
+      <button class="btn secondary" onclick="signPayload()">Sign HMAC</button>
+      <button class="btn danger" onclick="clearAll()">Reset</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="panel">
+      <h3>Endpoint</h3>
+      <label>URL</label>
+      <input type="url" id="url" placeholder="https://hooks.example.com/incoming" value="">
+      <label>Method</label>
+      <select id="method"><option>POST</option><option>PUT</option><option>PATCH</option></select>
+      <div class="half">
+        <div>
+          <label>Content-Type</label>
+          <select id="ctype"><option>application/json</option><option>application/x-www-form-urlencoded</option><option>text/plain</option></select>
+        </div>
+        <div>
+          <label>Template</label>
+          <select id="template" onchange="loadTemplate()">
+            <option value="">Custom</option>
+            <option value="discord">Discord Webhook</option>
+            <option value="slack">Slack Incoming</option>
+            <option value="openclaw">OpenClaw Gateway</option>
+            <option value="stripe">Stripe Event</option>
+            <option value="generic">Generic Alert</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Headers</h3>
+      <textarea id="headers" placeholder="X-Custom-Header: value&#10;Another-Header: abc123"></textarea>
+      <div class="footer">One per line: Key: Value</div>
+    </div>
+    <div class="panel">
+      <h3>HMAC Signature</h3>
+      <div class="hmac-row">
+        <div><label>Secret</label><input type="text" id="secret" placeholder="webhook_secret_..."/></div>
+        <div><label>Algorithm</label><select id="algo"><option>sha256</option><option>sha512</option><option>sha1</option></select></div>
+        <div><label>Header Name</label><input type="text" id="sigHeader" value="X-Signature"/></div>
+      </div>
+      <label>Signed Payload Preview</label>
+      <div id="sigPreview" class="output" style="min-height:60px"><span class="info">Enter secret and hit Sign HMAC</span></div>
+    </div>
+  </div>
+
+  <div class="grid" style="grid-template-columns:1fr 1fr">
+    <div class="panel">
+      <h3>Payload Builder</h3>
+      <label>JSON Body</label>
+      <textarea id="body" placeholder='{
+  "event": "deployment.success",
+  "repo": "my-saas",
+  "commit": "a1b2c3d",
+  "timestamp": "2026-06-08T20:15:00Z"
+}'></textarea>
+      <div id="bodyValidation" class="footer"></div>
+    </div>
+    <div class="panel">
+      <h3>Inspector</h3>
+      <div class="tabs">
+        <button class="tab active" onclick="setTab('curl')">cURL</button>
+        <button class="tab" onclick="setTab('raw')">Raw HTTP</button>
+        <button class="tab" onclick="setTab('parsed')">Parsed JSON</button>
+      </div>
+      <div id="tab-curl" class="output"></div>
+      <div id="tab-raw" class="output hidden"></div>
+      <div id="tab-parsed" class="output hidden"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+function esc(s){ return s.replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;"','\'':'&#39;'}[c])); }
+
+const TEMPLATES={
+  discord:{url:'https://discord.com/api/webhooks/000000000000000000/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',ctype:'application/json',method:'POST',headers:'',body:'{\n  "username": "WebhookForge",\n  "avatar_url": "https://cdn.discordapp.com/embed/avatars/0.png",\n  "content": "Hello from WebhookForge!",\n  "embeds": [{\n    "title": "Build Status",\n    "description": "All tests passed.",\n    "color": 3066993\n  }]\n}'},
+  slack:{url:'https://hooks.slack.com/services/YOUR_T/YOUR_B/YOUR_TOKEN',ctype:'application/json',method:'POST',headers:'',body:'{\n  "text": "WebhookForge test message",\n  "blocks": [{\n    "type": "section",\n    "text": {\n      "type": "mrkdwn",\n      "text": "*WebhookForge* connected successfully."\n    }\n  }]\n}'},
+  openclaw:{url:'http://localhost:3000/api/webhooks/incoming',ctype:'application/json',method:'POST',headers:'X-Gateway-Token: your-token-here',body:'{\n  "action": "heartbeat",\n  "data": {\n    "status": "ok",\n    "checks": ["email", "calendar", "weather"]\n  },\n  "timestamp": "2026-06-08T20:15:00Z"\n}'},
+  stripe:{url:'https://api.stripe.com/v1/events',ctype:'application/json',method:'POST',headers:'Authorization: Bearer sk_test_...',body:'{\n  "id": "evt_1MoGH",\n  "object": "event",\n  "type": "invoice.payment_succeeded",\n  "data": {\n    "object": {\n      "id": "in_1MoGH",\n      "amount_due": 1000,\n      "currency": "usd"\n    }\n  }\n}'},
+  generic:{url:'https://httpbin.org/post',ctype:'application/json',method:'POST',headers:'X-Event-Type: alert\nX-Priority: high',body:'{\n  "event": "alert.created",\n  "severity": "warning",\n  "message": "Disk usage above 85%",\n  "timestamp": "2026-06-08T20:15:00Z"\n}'}
+};
+
+function loadTemplate(){
+  const t=$('template').value;
+  if(!t) return;
+  const d=TEMPLATES[t];
+  $('url').value=d.url;
+  $('ctype').value=d.ctype;
+  $('method').value=d.method;
+  $('headers').value=d.headers;
+  $('body').value=d.body;
+  validateBody();
+  generatePayload();
+}
+
+function validateBody(){
+  const v=$('body').value.trim();
+  const el=$('bodyValidation');
+  if(!v){ el.innerHTML=''; return; }
+  try{ JSON.parse(v); el.innerHTML='<span class="ok">Valid JSON</span>'; }
+  catch(e){ el.innerHTML='<span class="err">Invalid JSON: '+esc(e.message)+'</span>'; }
+}
+$('body').addEventListener('input',validateBody);
+
+async function signPayload(){
+  const body=$('body').value;
+  const secret=$('secret').value;
+  const algo=$('algo').value;
+  if(!secret){ $('sigPreview').innerHTML='<span class="warn">Enter a secret to sign.</span>'; return; }
+  const enc=new TextEncoder();
+  const key=await crypto.subtle.importKey('raw',enc.encode(secret),{name:'HMAC',hash:algo.toUpperCase()},false,['sign']);
+  const sig=await crypto.subtle.sign('HMAC',key,enc.encode(body));
+  const hex=Array.from(new Uint8Array(sig)).map(b=>b.toString(16).padStart(2,'0')).join('');
+  $('sigPreview').innerHTML='<span class="ok">'+algo.toUpperCase()+' = </span>'+hex;
+  const hname=$('sigHeader').value||'X-Signature';
+  const hdrs=$('headers').value.trim();
+  const lines=hdrs?hdrs.split('\n'):[];
+  const filtered=lines.filter(l=>!l.toLowerCase().startsWith(hname.toLowerCase()+':'));
+  $('headers').value=filtered.concat(hname+': '+hex).join('\n');
+  generatePayload();
+}
+
+function buildCurl(){
+  const url=$('url').value||'https://httpbin.org/post';
+  const meth=$('method').value;
+  const ctype=$('ctype').value;
+  const hdrs=$('headers').value.trim();
+  const body=$('body').value.trim();
+  let cmd='curl -X '+meth+' "'+url+'"';
+  if(ctype) cmd+=' -H "Content-Type: '+ctype+'"';
+  if(hdrs){ hdrs.split('\n').forEach(l=>{ const t=l.trim(); if(t) cmd+=' -H "'+t+'"'; }); }
+  if(body) cmd+=" -d '"+body.replace(/'/g,"'\\''")+"'";
+  return cmd;
+}
+
+function buildRaw(){
+  const url=$('url').value||'https://httpbin.org/post';
+  const meth=$('method').value;
+  const ctype=$('ctype').value;
+  const hdrs=$('headers').value.trim();
+  const body=$('body').value.trim();
+  let raw=meth+' '+new URL(url).pathname+' HTTP/1.1\nHost: '+new URL(url).host+'\n';
+  if(ctype) raw+='Content-Type: '+ctype+'\n';
+  if(hdrs){ hdrs.split('\n').forEach(l=>{ const t=l.trim(); if(t) raw+=t+'\n'; }); }
+  if(body) raw+='Content-Length: '+new TextEncoder().encode(body).length+'\n\n'+body;
+  return raw;
+}
+
+function buildParsed(){
+  const body=$('body').value.trim();
+  if(!body) return '<span class="info">No body to parse.</span>';
+  try{ const obj=JSON.parse(body); return JSON.stringify(obj,null,2); }
+  catch(e){ return '<span class="err">'+esc(e.message)+'</span>'; }
+}
+
+function generatePayload(){
+  $('tab-curl').textContent=buildCurl();
+  $('tab-raw').textContent=buildRaw();
+  $('tab-parsed').innerHTML=esc(buildParsed()).replace(/\n/g,'<br>');
+}
+
+function generateCurl(){
+  const cmd=buildCurl();
+  navigator.clipboard.writeText(cmd).then(()=>alert('cURL copied to clipboard!'));
+}
+
+function setTab(name){
+  ['curl','raw','parsed'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('hidden',t!==name);
+    document.querySelectorAll('.tab').forEach(b=>{ if(b.textContent.toLowerCase().includes(t)) b.classList.toggle('active',t===name); });
+  });
+}
+
+function clearAll(){
+  $('url').value='';
+  $('method').value='POST';
+  $('ctype').value='application/json';
+  $('template').value='';
+  $('headers').value='';
+  $('body').value='';
+  $('secret').value='';
+  $('sigPreview').innerHTML='<span class="info">Enter secret and hit Sign HMAC</span>';
+  $('bodyValidation').innerHTML='';
+  $('tab-curl').textContent='';
+  $('tab-raw').textContent='';
+  $('tab-parsed').innerHTML='';
+}
+
+setTab('curl');
+validateBody();
+</script>
+</body>
+</html>

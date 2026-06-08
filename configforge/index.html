@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConfigForge — OpenClaw Config Validator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0b1120;color:#c7d7e8;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:24px}
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+h1{margin:0;color:#fff;font-size:24px;display:flex;align-items:center;gap:10px}
+.badge{background:#00e5ff;color:#0b1120;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:800}
+.sub{color:#6b8fa8;font-size:14px;margin-top:2px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.btn{border:0;border-radius:8px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:13px;background:#00e5ff;color:#0b1120;transition:opacity .15s}
+.btn:hover{opacity:.85}.btn.secondary{background:#0e3451;color:#b6d6f0}
+.btn.secondary:hover{background:#154e78}.btn.danger{background:#3a1a1a;color:#ff6b6b}.btn.danger:hover{background:#5a2a2a}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:800px){.panels{grid-template-columns:1fr}}
+.panel{background:#111c2e;border:1px solid #183044;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.panel h3{margin:0;color:#fff;font-size:15px;display:flex;align-items:center;gap:8px}
+.hint{color:#6b8fa8;font-size:12px}
+textarea{width:100%;min-height:420px;resize:vertical;background:#0b1120;border:1px solid #223;border-radius:8px;padding:12px;color:#c7d7e8;font-family:'SF Mono',Monaco,Consolas,monospace;font-size:13px;line-height:1.45;outline:none}
+textarea:focus{border-color:#00e5ff}
+.result{white-space:pre-wrap;font-family:'SF Mono',Monaco,Consolas,monospace;font-size:12px;background:#0b1120;border:1px solid #223;border-radius:8px;padding:12px;min-height:420px;overflow:auto}
+.ok{color:#2ecc71}.err{color:#ff6b6b}.warn{color:#f5a623}.info{color:#00e5ff}
+.rules{margin-top:8px;font-size:12px}
+.rule{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #162035}
+.rule:last-child{border-bottom:0}
+.status{width:8px;height:8px;border-radius:50%}.pass{background:#2ecc71}.fail{background:#ff6b6b}.skip{background:#555}
+.footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12px;color:#6b8fa8}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>ConfigForge <span class="badge">Beta</span></h1>
+      <div class="sub">Validate &amp; format OpenClaw gateway configs, cron jobs, and agent definitions</div>
+    </div>
+    <div class="toolbar">
+      <button class="btn" onclick="validateConfig()">Validate</button>
+      <button class="btn secondary" onclick="formatConfig()">Prettify</button>
+      <button class="btn secondary" onclick="minifyConfig()">Minify</button>
+      <button class="btn danger" onclick="clearAll()">Clear</button>
+    </div>
+  </header>
+  <div class="panels">
+    <div class="panel">
+      <h3>Input</h3>
+      <textarea id="input" placeholder="Paste your JSON config, cron JSON, or agent definition here...
+
+Example cron config:
+{
+  &quot;name&quot;: &quot;daily-check&quot;,
+  &quot;schedule&quot;: &quot;0 9 * * *&quot;,
+  &quot;command&quot;: &quot;openclaw gateway status&quot;,
+  &quot;model&quot;: &quot;openrouter/nvidia/nemotron-3-ultra-550b-a55b:free&quot;
+}"></textarea>
+      <div class="footer">
+        <span id="inStats">0 chars | 0 lines</span>
+        <span id="tokenEst">~0 tokens</span>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Diagnostics</h3>
+      <div id="output" class="result"><span class="info">Paste config and hit Validate to begin.</span></div>
+      <div class="rules" id="rules"></div>
+      <div class="footer"><span id="outStatus">Ready</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const tokenEstimate=s=>Math.ceil(s.split(/\s+/).filter(Boolean).length*.75);
+
+function updateStats(){
+  const v=$('input').value;
+  $('inStats').textContent=`${v.length} chars | ${v.split('\n').length} lines`;
+  $('tokenEst').textContent=`~${tokenEstimate(v)} tokens`;
+}
+$('input').addEventListener('input',updateStats);
+
+function clearAll(){
+  $('input').value='';
+  $('output').innerHTML='<span class="info">Paste config and hit Validate to begin.</span>';
+  $('rules').innerHTML='';
+  $('outStatus').textContent='Ready';
+  updateStats();
+}
+
+function formatConfig(){
+  const raw=$('input').value.trim();
+  if(!raw){ $('output').innerHTML='<span class="warn">Nothing to format.</span>'; return; }
+  try{
+    const obj=JSON.parse(raw);
+    const pretty=JSON.stringify(obj,null,2);
+    $('input').value=pretty;
+    $('output').innerHTML='<span class="ok">Formatted successfully.</span>';
+    updateStats();
+  }catch(e){ $('output').innerHTML='<span class="err">Parse error: '+esc(e.message)+'</span>'; }
+}
+
+function minifyConfig(){
+  const raw=$('input').value.trim();
+  if(!raw){ $('output').innerHTML='<span class="warn">Nothing to minify.</span>'; return; }
+  try{
+    const obj=JSON.parse(raw);
+    $('input').value=JSON.stringify(obj);
+    $('output').innerHTML='<span class="ok">Minified successfully.</span>';
+    updateStats();
+  }catch(e){ $('output').innerHTML='<span class="err">Parse error: '+esc(e.message)+'</span>'; }
+}
+
+function esc(s){ return s.replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;"','\'':'&#39;'}[c])); }
+
+const RULES=[
+  {id:'valid_json',label:'Valid JSON syntax',test:o=>o!==BAD,needsParse:true},
+  {id:'has_type',label:'Config has a recognizable type (cron/gateway/agent)',test:detectType},
+  {id:'required_fields',label:'All required fields present for detected type',test:checkRequired},
+  {id:'model_safe',label:'Model string looks valid (if present)',test:checkModel},
+  {id:'timeout_sane',label:'Timeout value is reasonable (if present)',test:checkTimeout},
+  {id:'no_secrets',label:'No hardcoded API keys/secrets in plain text',test:checkSecrets},
+  {id:'schedule_valid',label:'Cron expression is valid format (if present)',test:checkCron},
+  {id:'duplicate_keys',label:'No duplicate keys at top level',test:checkDups},
+];
+const BAD=Symbol('BAD');
+
+function detectType(o){ if(o===BAD) return null; if(o.cron||Array.isArray(o.cron)) return 'gateway'; if(o.schedule!==undefined) return 'cron'; if(o.name&&o.description&&o.actions) return 'agent'; if(o.providers||o.gateway) return 'gateway'; return 'unknown'; }
+
+function checkRequired(o){
+  const t=detectType(o);
+  if(!t||t==='unknown') return null;
+  if(t==='cron') return ['name','schedule','command'].every(k=>k in o);
+  if(t==='gateway') return true;
+  if(t==='agent') return ['name','description','actions'].every(k=>k in o);
+  return null;
+}
+
+function checkModel(o){ if(o===BAD) return null; const m=o.model||o.defaultModel; if(!m) return null; return typeof m==='string' && m.includes('/'); }
+
+function checkTimeout(o){ if(o===BAD) return null; const t=o.timeout; if(t===undefined) return null; return typeof t==='number' && t>0 && t<=300000; }
+
+function checkSecrets(o){ if(o===BAD) return null; const risky=/api[_-]?key|secret|token|password|private[_-]?key/i; function scan(v){ if(typeof v==='string') return risky.test(v)&&v.length>10; if(typeof v==='object'&&v!==null) return Object.entries(v).some(([k,val])=>risky.test(k)||scan(val)); if(Array.isArray(v)) return v.some(scan); return false; } return !scan(o); }
+
+function checkCron(o){ if(o===BAD) return null; const s=o.schedule||o.cron; if(!s) return null; if(typeof s!=='string') return false; const parts=s.trim().split(/\s+/); if(parts.length!==5) return false; return parts.every(p=>/^([\*\?,\/\-\d]|\*|\?)+$/.test(p)); }
+
+function checkDups(o){ if(o===BAD) return null; const keys=[]; try{ const txt=$('input').value.trim().replace(/\/\*[\s\S]*?\*\//g,''); const m=txt.match(/["']?(\w+)["']?\s*:/g); if(m){ m.forEach(x=>{const k=x.replace(/["']?\s*:/,'').trim();keys.push(k);});} const seen=new Set(); for(const k of keys){ if(seen.has(k)) return false; seen.add(k);} }catch(e){} return true; }
+
+function validateConfig(){
+  const raw=$('input').value.trim();
+  if(!raw){ $('output').innerHTML='<span class="warn">Paste a config first.</span>'; $('rules').innerHTML=''; $('outStatus').textContent='Waiting for input'; return; }
+  let obj; let parseOK=true; let parseErr='';
+  try{ obj=JSON.parse(raw); }catch(e){ parseOK=false; parseErr=e.message; obj=BAD; }
+
+  if(!parseOK){
+    $('output').innerHTML='<span class="err">Syntax Error</span>\n'+esc(parseErr);
+    $('rules').innerHTML=RULES.map(r=>`<div class="rule"><span class="status fail"></span>${esc(r.label)} — <span class="err">cannot check (invalid JSON)</span></div>`).join('');
+    $('outStatus').textContent='1 error found';
+    $('outStatus').style.color='#ff6b6b';
+    return;
+  }
+
+  $('output').innerHTML='<span class="ok">JSON parses cleanly.</span>';
+  let errs=0,warns=0;
+  const lines=[];
+  RULES.forEach(r=>{
+    let res; try{ res=r.test(obj); }catch(e){ res=null; }
+    if(res===true){ lines.push(`<div class="rule"><span class="status pass"></span>${esc(r.label)} — <span class="ok">pass</span></div>`); }
+    else if(res===false){ lines.push(`<div class="rule"><span class="status fail"></span>${esc(r.label)} — <span class="err">fail</span></div>`); errs++; }
+    else{ lines.push(`<div class="rule"><span class="status skip"></span>${esc(r.label)} — <span class="info">not applicable</span></div>`); warns++; }
+  });
+  $('rules').innerHTML=lines.join('');
+  if(errs===0){ $('outStatus').textContent=`All checks passed (${RULES.length} rules)`; $('outStatus').style.color='#2ecc71'; }
+  else{ $('outStatus').textContent=`${errs} error${errs>1?'s':''}, ${warns} skipped`; $('outStatus').style.color='#ff6b6b'; }
+}
+
+updateStats();
+</script>
+</body>
+</html>

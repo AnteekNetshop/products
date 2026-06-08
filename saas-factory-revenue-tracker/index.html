@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SaaS Factory Revenue Tracker</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:#0b1120;color:#c7d7e8;line-height:1.5}
+  .wrap{max-width:1100px;margin:0 auto;padding:24px}
+  header{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  h1{margin:0;color:#fff;font-size:26px}
+  .badge{background:#00e5ff;color:#0b1120;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800}
+  .row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  .card{flex:1;min-width:220px;background:#111c2e;border:1px solid #183044;border-radius:12px;padding:16px}
+  .card h3{margin:0 0 6px;color:#8fa8bf;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+  .card .big{font-size:28px;font-weight:900;color:#00e5ff}
+  .card .big.alt{color:#f5a623}
+  .card .big.alt2{color:#ff4d6d}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+  th,td{border-bottom:1px solid #1b2a3f;padding:10px 8px;text-align:left;vertical-align:top}
+  th{color:#8fa8bf;text-transform:uppercase;font-size:11px;letter-spacing:.05em}
+  input[type="text"],input[type="number"]{background:#0b1120;border:1px solid #223;color:#c7d7e8;border-radius:6px;padding:6px 8px;font-size:13px;width:100%}
+  .actions button{border:0;border-radius:6px;padding:6px 10px;font-weight:700;cursor:pointer;font-size:12px;background:#00e5ff;color:#0b1120;margin-right:6px}
+  .actions .del{background:#0e3451;color:#b6d6f0}
+  .newRow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .newRow input{flex:1;min-width:110px}
+  .addBtn{border:0;border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer;font-size:13px;background:#00e5ff;color:#0b1120}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>SaaS Factory Revenue Tracker</h1><span class="badge">2026</span></header>
+
+  <div class="row">
+    <div class="card"><h3>Projected Annual Revenue</h3><div id="arr" class="big">$0</div></div>
+    <div class="card"><h3>Projected Monthly Revenue</h3><div id="mrr" class="big alt">$0</div></div>
+    <div class="card"><h3>Products Listed</h3><div id="count" class="big alt2">0</div></div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;color:#fff">Products</h3>
+    <table id="products">
+      <thead><tr><th>Product</th><th>Price</th><th>Type</th><th>Est. Units/Month</th><th>Est. MRR</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="newRow">
+      <input id="nName" placeholder="Product name" />
+      <input id="nPrice" placeholder="Price (e.g. 9)" type="number" />
+      <input id="nType" placeholder="one-time / monthly" />
+      <input id="nUnits" placeholder="Units/month" type="number" />
+      <button class="addBtn" id="addBtn">Add Product</button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <h3 style="margin-top:0;color:#fff">Assumptions</h3>
+    <div class="row" style="margin:0">
+      <div style="flex:1"><label>Conversion Rate (%)</label><br/><input id="conv" type="number" value="2.5" /></div>
+      <div style="flex:1"><label>Monthly Visitors</label><br/><input id="visitors" type="number" value="500" /></div>
+      <div style="flex:1"><label>Churn (%/mo - for recurring)</label><br/><input id="churn" type="number" value="5" /></div>
+    </div>
+    <p style="color:#8fa8bf;font-size:12px">For monthly products, MRR = (active subscribers x price). Est units auto-adjusted by churn.</p>
+  </div>
+</div>
+
+<script>(function(){
+const defaults=[
+  {name:'Cron Guardian Zero',price:9,type:'one-time',units:80},
+  {name:'Daily Operator',price:19,type:'one-time',units:40},
+  {name:'MoatWatch (monthly)',price:47,type:'monthly',units:15},
+  {name:'MoatWatch (lifetime)',price:297,type:'one-time',units:6},
+  {name:'AiToolKit Pro',price:99,type:'one-time',units:12},
+  {name:'AiToolKit White-label',price:299,type:'one-time',units:3}
+];
+let products=[...defaults];
+
+function fmt(n){ return '$'+Math.round(n).toLocaleString(); }
+
+function recalc(){
+  const churn=parseFloat(document.getElementById('churn').value)||0;
+  let arr=0, mrr=0;
+  products.forEach(p=>{
+    const price=parseFloat(p.price)||0;
+    const units=parseFloat(p.units)||0;
+    if(p.type==='monthly'){
+      const active=Math.floor(units*(1-churn/100));
+      const monthlyRev=active*price;
+      mrr+=monthlyRev;
+      arr+=monthlyRev*12;
+    }else{
+      const rev=units*price;
+      arr+=rev*12;
+    }
+  });
+  document.getElementById('arr').textContent=fmt(arr);
+  document.getElementById('mrr').textContent=fmt(mrr);
+  document.getElementById('count').textContent=products.length;
+  renderTable();
+}
+
+function renderTable(){
+  const tbody=document.querySelector('#products tbody');
+  tbody.innerHTML=products.map((p,i)=>{
+    const price=parseFloat(p.price)||0;
+    const units=parseFloat(p.units)||0;
+    const est=p.type==='monthly'? (units*price) : (units*price);
+    return '<tr><td><input value="'+p.name+'" onchange="updateP('+i+',\u0027name\u0027,this.value)" /></td><td><input type="number" value="'+price+'" onchange="updateP('+i+',\u0027price\u0027,this.value)" /></td><td><input value="'+p.type+'" onchange="updateP('+i+',\u0027type\u0027,this.value)" /></td><td><input type="number" value="'+units+'" onchange="updateP('+i+',\u0027units\u0027,this.value)" /></td><td>'+fmt(est)+'</td><td class="actions"><button class="del" onclick="removeP('+i+')">Remove</button></td></tr>';
+  }).join('');
+}
+
+window.updateP=function(idx,key,val){
+  products[idx][key]=key==='price'||key==='units'?parseFloat(val):val;
+  recalc();
+};
+window.removeP=function(idx){ products.splice(idx,1); recalc(); };
+
+document.getElementById('addBtn').addEventListener('click',function(){
+  const name=document.getElementById('nName').value.trim();
+  const price=parseFloat(document.getElementById('nPrice').value)||0;
+  const type=document.getElementById('nType').value.trim()||'one-time';
+  const units=parseFloat(document.getElementById('nUnits').value)||0;
+  if(!name) return alert('Enter a product name');
+  products.push({name,price,type,units});
+  document.getElementById('nName').value='';
+  document.getElementById('nPrice').value='';
+  document.getElementById('nType').value='';
+  document.getElementById('nUnits').value='';
+  recalc();
+});
+
+document.getElementById('conv').addEventListener('input',recalc);
+document.getElementById('visitors').addEventListener('input',recalc);
+document.getElementById('churn').addEventListener('input',recalc);
+
+recalc();
+})();</script>
+</body>
+</html>

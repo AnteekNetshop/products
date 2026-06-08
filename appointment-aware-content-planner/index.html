@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appointment-Aware Content Planner</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <main class="container">
+    <h1>Appointment-Aware Content Planner</h1>
+    <p class="subtitle">Plan your content output around appointment-heavy days.</p>
+
+    <section class="panel">
+      <h2>Today Inputs</h2>
+      <div class="grid two">
+        <label>Date
+          <input id="date" type="date" />
+        </label>
+        <label>Available deep-work minutes
+          <input id="minutes" type="number" min="0" max="1440" />
+        </label>
+        <label>Number of appointments today
+          <input id="appointments" type="number" min="0" max="50" />
+        </label>
+        <label>Energy level
+          <select id="energy">
+            <option>Low</option>
+            <option selected>Medium</option>
+            <option>High</option>
+          </select>
+        </label>
+      </div>
+      <label>Notes (optional)
+        <textarea id="notes" rows="3" placeholder="Anything important for today..."></textarea>
+      </label>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Task Bank</h2>
+        <button id="addTask" type="button">+ Add task</button>
+      </div>
+      <div id="tasks"></div>
+    </section>
+
+    <section class="actions">
+      <button id="saveBtn" type="button">Save</button>
+      <button id="planBtn" type="button" class="primary">Generate Smart Plan</button>
+      <span id="status"></span>
+    </section>
+
+    <section class="panel">
+      <h2>Smart Plan</h2>
+      <div id="summary" class="summary muted">No plan generated yet.</div>
+      <ol id="planList"></ol>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

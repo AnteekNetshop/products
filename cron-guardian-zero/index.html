@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cron Guardian — Zero</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:#0b1120;color:#e5eaf0;line-height:1.5}
+  .container{max-width:960px;margin:0 auto;padding:24px}
+  h1{margin:0 0 4px;font-size:28px;color:#fff}
+  .subtitle{margin:0 0 24px;color:#8fa8bf;font-size:15px}
+  .card{background:#111c2e;border:1px solid #183044;border-radius:12px;padding:20px;margin-bottom:16px}
+  label{display:block;margin:14px 0 6px;font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:#8fa8bf}
+  textarea{width:100%;min-height:160px;background:#0b1120;border:1px solid #223;color:#c7d7e8;border-radius:8px;padding:12px;font-size:13px;resize:vertical}
+  input[type=file]{width:100%;padding:8px 0;color:#8fa8bf}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  button{border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer;font-size:13px;background:#00e5ff;color:#0b1120}
+  button.secondary{background:#0e3451;color:#b6d6f0}
+  button.secondary:hover{background:#154e78}
+  .hidden{display:none}
+  .scoreWrap{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+  .score{font-size:38px;font-weight:900}
+  .score.good{color:#00e5ff}
+  .score.warn{color:#f5a623}
+  .score.bad{color:#ff4d6d}
+  #issues h3{margin:18px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;border-left:4px solid currentColor;padding-left:10px}
+  #issues h3:nth-of-type(1){color:#ff4d6d}
+  #issues h3:nth-of-type(2){color:#f5a623}
+  #issues h3:nth-of-type(3){color:#00e5ff}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{border-bottom:1px solid #1b2a3f;padding:10px 8px;text-align:left;vertical-align:top}
+  th{color:#8fa8bf;text-transform:uppercase;font-size:11px;letter-spacing:.05em}
+  .muted{color:#60768a}
+  .topGap{margin-top:18px}
+  code{background:#0b1120;padding:2px 6px;border-radius:4px;border:1px solid #223;font-size:12px}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Cron Guardian</h1>
+  <p class="subtitle">Zero-dependency tool to audit cron-job configs for model safety, timeout risk, and duplicate drift.</p>
+
+  <div class="card">
+    <label>Cron jobs JSON array</label>
+    <textarea id="jsonInput" placeholder='[{"name":"Daily brief","model":"openrouter/google/gemini-2.5-flash","timeoutSec":180}]'></textarea>
+    <div>
+      <label style="margin-top:10px">Or upload JSON file</label>
+      <input id="fileInput" type="file" accept="application/json" />
+    </div>
+    <div class="row">
+      <button id="analyzeBtn">Analyze</button>
+      <button id="loadSampleBtn" class="secondary">Load sample</button>
+      <button id="loadAllowlistBtn" class="secondary">Load default allowlist</button>
+    </div>
+    <div>
+      <label>Allowlist JSON (optional upload or paste below)</label>
+      <input id="allowlistFileInput" type="file" accept="application/json" />
+      <textarea id="allowlistInput" rows="4" placeholder='{"models":["openrouter/google/gemini-2.5-flash","openrouter/moonshotai/kimi-k2.6:free"]}' style="margin-top:8px"></textarea>
+    </div>
+  </div>
+
+  <div id="results" class="card hidden">
+    <div class="scoreWrap">
+      <div id="score" class="score good">100/100</div>
+      <div>
+        <p id="summary" style="margin:0;font-weight:600"></p>
+        <p id="breakdown" style="margin:2px 0 0;color:#8fa8bf;font-size:13px"></p>
+      </div>
+    </div>
+    <div id="issues"></div>
+    <div class="row topGap">
+      <button id="exportBtn">Export fixed config JSON</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const state={jobs:[],allowlist:[],issues:[],fixedJobs:[],score:100};
+  const severityWeight={critical:20,warn:10,info:4};
+
+  const defaultModels=[
+    "openrouter/moonshotai/kimi-k2.6:free",
+    "openrouter/google/gemma-4-31b-it:free",
+    "openrouter/nvidia/nemotron-3-super:free",
+    "openrouter/openai/gpt-oss-120b:free",
+    "openrouter/openai/gpt-oss-20b:free",
+    "openrouter/poolside/laguna-xsm-1:free",
+    "openrouter/poolside/laguna-xs2-1:free",
+    "openrouter/google/gemma-4-22b-it:free",
+    "gemini/gemini-2.5-flash",
+    "gemini/gemini-2.5-pro",
+    "openrouter/qwen/qwen3:free",
+    "openrouter/qwen/qwen3-moe:free",
+    "openrouter/google/gemma-4-4b-it:free",
+    "openrouter/deepseek/deepseek-v4:free"
+  ];
+
+  function $(id){return document.getElementById(id);}
+
+  function loadDefaultAllowlist(){
+    state.allowlist=[...defaultModels];
+    $('allowlistInput').value=JSON.stringify({models:state.allowlist},null,2);
+    alert('Loaded default allowlist with '+state.allowlist.length+' models');
+  }
+
+  function getAllowlist(){
+    const raw=$('allowlistInput').value.trim();
+    if(!raw) return [...defaultModels];
+    try{ const o=JSON.parse(raw); if(Array.isArray(o.models)) return o.models; }catch(_){}
+    return [...defaultModels];
+  }
+
+  function loadSample(){ $('jsonInput').value=JSON.stringify(JSON.parse('[\n  {"name":"Stock Brief — Moat Radar","model":"openrouter/moonshotai/kimi-k2.6:free","timeoutSec":120,"prompt":"Summarize daily moat signals"},\n  {"name":"Stock Brief — Catalyst","model":"openrouter/openai/gpt-oss-120b:free","timeoutSec":45,"prompt":"Long prompt with lots of context about market catalysts and what to look for..."},\n  {"name":"Stock Brief — Moat Radar","model":"openrouter/google/gemma-4-31b-it:free","timeoutSec":180,"prompt":"Brief summary"}\n]'),null,2); }
+
+  function readFile(file,cb){
+    if(!file) return;
+    const r=new FileReader();
+    r.onload=e=>cb(e.target.result);
+    r.readAsText(file);
+  }
+
+  function handleJobsFile(e){ const f=e.target.files[0]; if(f) readFile(f,t=>$('jsonInput').value=t); }
+  function handleAllowlistFile(e){ const f=e.target.files[0]; if(f) readFile(f,t=>$('allowlistInput').value=t); }
+
+  function bigrams(str){ const c=str.replace(/\s+/g,' '); const s=new Set(); for(let i=0;i<c.length-1;i++) s.add(c.slice(i,i+2)); return s; }
+  function nameSimilarity(a,b){ if(a===b) return 1; const A=bigrams(a),B=bigrams(b); if(!A.size||!B.size) return 0; let o=0; A.forEach(g=>{if(B.has(g))o++}); return (2*o)/(A.size+B.size); }
+
+  function analyzeJobs(jobs,allowlist){
+    const issues=[];
+    const fixedJobs=jobs.map(j=>({...j}));
+    const defaultModel=allowlist[0]||'openrouter/google/gemini-2.5-flash';
+
+    jobs.forEach((job,i)=>{
+      const name=String(job.name||'job_'+(i+1));
+      const model=String(job.model||'').trim();
+      const timeoutSec=Number(job.timeoutSec??job.timeout??0);
+      const prompt=String(job.prompt||'');
+      const promptLen=prompt.length;
+
+      let minTimeout=45;
+      if(promptLen>1600) minTimeout=240;
+      else if(promptLen>800) minTimeout=150;
+      else if(promptLen>300) minTimeout=90;
+
+      if(!model||!allowlist.includes(model)){
+        issues.push({severity:'critical',job:name,issue:'Disallowed or missing model ID',suggestion:`Use an allowed model, e.g. ${defaultModel}`});
+        fixedJobs[i].model=defaultModel;
+      }
+
+      if(!timeoutSec||timeoutSec<20){
+        issues.push({severity:'critical',job:name,issue:`Timeout too low (${timeoutSec||0}s)`,suggestion:`Set timeoutSec to at least ${minTimeout}s`});
+        fixedJobs[i].timeoutSec=minTimeout;
+      }else if(timeoutSec<minTimeout){
+        issues.push({severity:'warn',job:name,issue:`Timeout may be risky (${timeoutSec}s vs suggested ${minTimeout}s)`,suggestion:`Increase timeoutSec to ${minTimeout}s`});
+        fixedJobs[i].timeoutSec=minTimeout;
+      }
+
+      if(timeoutSec>0&&timeoutSec<60&&promptLen>500){
+        issues.push({severity:'critical',job:name,issue:'High timeout risk: long prompt with short timeout',suggestion:'Use shorter prompt or increase timeout above 120s'});
+        fixedJobs[i].timeoutSec=Math.max(fixedJobs[i].timeoutSec||0,120);
+      }
+    });
+
+    for(let i=0;i<jobs.length;i++){
+      for(let j=i+1;j<jobs.length;j++){
+        const a=String(jobs[i].name||'').toLowerCase().trim();
+        const b=String(jobs[j].name||'').toLowerCase().trim();
+        if(!a||!b) continue;
+        const sim=nameSimilarity(a,b);
+        if(sim>=0.86){
+          issues.push({severity:'warn',job:`${jobs[i].name} ↔ ${jobs[j].name}`,issue:`Near-duplicate job names (${Math.round(sim*100)}% similar)`,suggestion:'Merge, rename, or de-duplicate jobs to avoid overlap'});
+        }
+      }
+    }
+
+    const penalty=issues.reduce((sum,x)=>sum+severityWeight[x.severity],0);
+    return {issues,fixedJobs,score:Math.max(0,100-penalty)};
+  }
+
+  function renderResults({issues,score}){
+    $('results').classList.remove('hidden');
+    const sc=$('score');
+    sc.textContent=score+'/100';
+    sc.className='score '+(score>=80?'good':score>=50?'warn':'bad');
+    $('summary').textContent=issues.length+' total issues found';
+    const g={critical:issues.filter(i=>i.severity==='critical').length,warn:issues.filter(i=>i.severity==='warn').length,info:issues.filter(i=>i.severity==='info').length};
+    $('breakdown').textContent=`Critical: ${g.critical} · Warn: ${g.warn} · Info: ${g.info}`;
+
+    const sections=['critical','warn','info'].map(sev=>{
+      const rows=issues.filter(i=>i.severity===sev).map(x=>`<tr><td>${x.job}</td><td>${x.issue}</td><td>${x.suggestion}</td></tr>`).join('');
+      return `<h3>${sev.toUpperCase()}</h3>`+(rows?`<table><thead><tr><th>Job</th><th>Issue</th><th>Suggested fix</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="muted">No issues</p>');
+    }).join('');
+    $('issues').innerHTML=sections;
+  }
+
+  function analyze(){
+    const raw=$('jsonInput').value.trim();
+    if(!raw) return alert('Please paste or load JSON first.');
+    let jobs; try{jobs=JSON.parse(raw)}catch(_){return alert('Invalid JSON. Expecting an array of cron-job objects.');}
+    if(!Array.isArray(jobs)) return alert('Top-level JSON must be an array.');
+    state.jobs=jobs;
+    const allowlist=getAllowlist();
+    const anal=analyzeJobs(jobs,allowlist);
+    state.issues=anal.issues;
+    state.fixedJobs=anal.fixedJobs;
+    state.score=anal.score;
+    renderResults(anal);
+  }
+
+  function exportFixed(){
+    if(!state.fixedJobs.length) return alert('Run analysis first.');
+    const blob=new Blob([JSON.stringify(state.fixedJobs,null,2)],{type:'application/json'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='cron-jobs.fixed.json'; a.click(); URL.revokeObjectURL(a.href);
+  }
+
+  $('analyzeBtn').addEventListener('click',analyze);
+  $('loadSampleBtn').addEventListener('click',loadSample);
+  $('loadAllowlistBtn').addEventListener('click',loadDefaultAllowlist);
+  $('fileInput').addEventListener('change',handleJobsFile);
+  $('allowlistFileInput').addEventListener('change',handleAllowlistFile);
+  $('exportBtn').addEventListener('click',exportFixed);
+
+  loadDefaultAllowlist();
+})();
+</script>
+</body>
+</html>

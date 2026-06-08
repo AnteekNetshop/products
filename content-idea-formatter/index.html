@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Content Idea Formatter</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header>
+        <h1>Content Idea Formatter</h1>
+        <p>Turn one research note into platform-ready drafts in seconds.</p>
+      </header>
+
+      <section class="card">
+        <h2>Input</h2>
+        <form id="ideaForm" autocomplete="off">
+          <label>
+            Topic
+            <input id="topic" name="topic" type="text" placeholder="e.g., NVIDIA’s AI infrastructure moat" required />
+          </label>
+
+          <label>
+            Key insight
+            <textarea id="insight" name="insight" rows="3" placeholder="What matters most?" required></textarea>
+          </label>
+
+          <label>
+            Evidence bullets (one per line)
+            <textarea id="evidence" name="evidence" rows="5" placeholder="Datapoint 1&#10;Datapoint 2&#10;Datapoint 3" required></textarea>
+          </label>
+
+          <label>
+            Contrarian take
+            <textarea id="contrarian" name="contrarian" rows="3" placeholder="What are most people missing?"></textarea>
+          </label>
+
+          <label>
+            Call to action (CTA)
+            <input id="cta" name="cta" type="text" placeholder="e.g., Follow for daily AI stock breakdowns" required />
+          </label>
+
+          <div class="actions">
+            <button type="submit" class="primary">Generate drafts</button>
+            <button type="button" id="savePreset">Save preset</button>
+            <button type="button" id="loadPreset">Load preset</button>
+            <button type="button" id="clearPreset">Clear preset</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="outputs">
+        <article class="card">
+          <div class="card-head">
+            <h2>Twitter thread (max 5 tweets)</h2>
+            <button type="button" data-copy="twitter">Copy</button>
+          </div>
+          <pre id="twitterOutput" class="output" aria-live="polite"></pre>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>LinkedIn post</h2>
+            <button type="button" data-copy="linkedin">Copy</button>
+          </div>
+          <pre id="linkedinOutput" class="output" aria-live="polite"></pre>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>YouTube short script (≤ 60s)</h2>
+            <button type="button" data-copy="youtube">Copy</button>
+          </div>
+          <pre id="youtubeOutput" class="output" aria-live="polite"></pre>
+        </article>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

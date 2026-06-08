@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Operator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Daily Operator</h1>
+      <p class="subtitle">Decision-support app for financial content workflows</p>
+    </header>
+    <section class="inputs">
+      <label for="brief">Paste Daily Research Brief:</label>
+      <textarea id="brief" placeholder="Paste today's brief here..."></textarea>
+
+      <div class="options-row">
+        <input type="text" id="ticker" placeholder="Ticker/Company (optional)">
+        <input type="text" id="theme" placeholder="Theme (optional)">
+      </div>
+      <div class="options-row">
+        <select id="urgency">
+          <option value="">Urgency</option>
+          <option value="breaking">Breaking / Hot 🔥</option>
+          <option value="planned">Planned/Normal</option>
+          <option value="week">Weekly/Recap</option>
+        </select>
+        <input type="text" id="contentGoal" placeholder="Content Goal (optional)">
+      </div>
+
+      <div class="sample-briefs">
+        <label>Example Briefs:</label>
+        <select id="sampleSelector">
+          <option value="">Pick a sample...</option>
+          <option value="sample1">Nvidia earnings: blowout Q1, AI infra demand surges, guidance beats</option>
+          <option value="sample2">Deep dive on Databricks: moat, competitors, product scope</option>
+          <option value="sample3">Weekly: AI sector shakeout, top movers, notable funding</option>
+        </select>
+        <button id="loadSample">Load</button>
+      </div>
+    </section>
+    <section class="actions">
+      <button id="recommendBtn">Get Recommendation</button>
+    </section>
+    <section class="outputs" id="outputSection" style="display:none">
+      <h2>Recommendation</h2>
+      <div class="output-block">
+        <strong>Primary Platform:</strong> <span id="platform"></span>
+        <button class="copyBtn" data-target="platform">Copy</button>
+      </div>
+      <div class="output-block">
+        <strong>Template:</strong> <span id="template"></span>
+        <button class="copyBtn" data-target="template">Copy</button>
+      </div>
+      <div class="output-block">
+        <strong>Content Angle:</strong> <span id="angle"></span>
+        <button class="copyBtn" data-target="angle">Copy</button>
+      </div>
+      <div class="output-block">
+        <strong>Checklist:</strong> <span id="checklist"></span>
+        <button class="copyBtn" data-target="checklist">Copy</button>
+      </div>
+      <div class="output-block">
+        <strong>Repurposing Suggestions:</strong> <span id="repurpose"></span>
+        <button class="copyBtn" data-target="repurpose">Copy</button>
+      </div>
+      <div class="output-block explain">
+        <strong>Why this route?</strong>
+        <div id="explanation"></div>
+      </div>
+    </section>
+    <footer>
+      <span>Built for Jacques | <a href="README.md">Readme</a></span>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

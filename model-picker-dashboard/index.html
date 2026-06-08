@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model Picker Dashboard</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{--bg:#0b1120;--panel:#111c2e;--border:#183044;--text:#c7d7e8;--text-dim:#7a8fa8;--accent:#00e5ff;--accent-dim:#00b8cc;--success:#2ecc71;--warn:#f5a623;--danger:#ff4757}
+  body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh}
+  .wrap{max-width:1200px;margin:0 auto;padding:24px}
+  header{margin-bottom:24px}
+  h1{margin:0;font-size:24px;color:#fff}
+  .filters{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0}
+  .filter-btn{background:#0e3451;color:#b6d6f0;border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+  .filter-btn.active{background:var(--accent);color:#0b1120;font-weight:800}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px}
+  .card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .model-name{margin:0;font-size:15px;color:#fff}
+  .badge{font-size:11px;padding:3px 8px;border-radius:6px;font-weight:700}
+  .b-free{background:#0a3a2b;color:var(--success);border:1px solid #1a6649}
+  .b-paid{background:#3a0a0a;color:var(--danger);border:1px solid #751a1a}
+  .meta{color:var(--text-dim);font-size:13px;margin-bottom:8px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .stat{background:#0b1120;border-radius:8px;padding:8px;text-align:center}
+  .stat-val{font-size:18px;font-weight:800;color:var(--accent)}
+  .stat-label{font-size:11px;color:var(--text-dim);margin-top:2px}
+  .tag{font-size:11px;padding:3px 8px;border-radius:6px;background:#0e3451;color:#b6d6f0;display:inline-block;margin:3px 3px 0 0}
+  .status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+  .status-ok{background:var(--success)}
+  .status-warn{background:var(--warn)}
+  .status-down{background:var(--danger)}
+  .copy-row{display:flex;gap:8px;margin-top:10px}
+  .copy-row input{flex:1;background:#0b1120;border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text);font-size:12px}
+  .copy-row button{background:#0e3451;color:#b6d6f0;border:0;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:12px}
+  .copy-row button:hover{background:#154e78}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🧠 Model Picker Dashboard</h1>
+    <p style="color:var(--text-dim);margin:6px 0 0">Compare OpenRouter models by context, speed, cost, and capability. Pick the right tool for the job.</p>
+  </header>
+
+  <div class="filters" id="filters">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="free">Free Only</button>
+    <button class="filter-btn" data-filter="coding">Coding</button>
+    <button class="filter-btn" data-filter="reasoning">Reasoning</button>
+    <button class="filter-btn" data-filter="long-context">Long Context</button>
+  </div>
+
+  <div class="grid" id="grid"></div>
+</div>
+
+<script>
+const models=[
+  {name:'Owl Alpha',provider:'openrouter',free:true,context:'1.05M',params:'2.1T',cost:'$0',tags:['agentic','long-context','tool-use'],status:'ok',id:'openrouter/owl-alpha'},
+  {name:'NVIDIA Nemotron 3 Super',provider:'nvidia',free:true,context:'1M',params:'120B',cost:'$0',tags:['coding','reasoning','long-context'],status:'ok',id:'openrouter/nvidia/nemotron-3-super-120b-a12b:free'},
+  {name:'NVIDIA Nemotron 3 Ultra',provider:'nvidia',free:true,context:'1M',params:'550B',cost:'$0',tags:['reasoning','orchestration','long-context'],status:'ok',id:'openrouter/nvidia/nemotron-3-ultra:free'},
+  {name:'Poolside Laguna M.1',provider:'poolside',free:true,context:'262K',params:'621B',cost:'$0',tags:['coding','agentic'],status:'ok',id:'openrouter/poolside/laguna-m-1:free'},
+  {name:'OpenAI GPT-OSS 120b',provider:'openai',free:true,context:'131K',params:'117B',cost:'$0',tags:['reasoning','tool-use'],status:'ok',id:'openrouter/openai/gpt-oss-120b:free'},
+  {name:'Z.ai GLM 4.5 Air',provider:'z-ai',free:true,context:'131K',params:'94B',cost:'$0',tags:['reasoning','tool-use'],status:'warn',id:'openrouter/z-ai/glm-4.5-air:free'},
+  {name:'Poolside Laguna XS.2',provider:'poolside',free:true,context:'262K',params:'96B',cost:'$0',tags:['coding','fast'],status:'ok',id:'openrouter/poolside/laguna-xs-2:free'},
+  {name:'OpenAI GPT-OSS 20b',provider:'openai',free:true,context:'131K',params:'21B',cost:'$0',tags:['fast','tool-use'],status:'warn',id:'openrouter/openai/gpt-oss-20b:free'},
+  {name:'NVIDIA Nemotron 3 Nano 30B',provider:'nvidia',free:true,context:'256K',params:'30B',cost:'$0',tags:['fast','efficient'],status:'ok',id:'openrouter/nvidia/nemotron-3-nano-30b-a3b:free'},
+  {name:'Google Gemma 4 31B',provider:'google',free:true,context:'262K',params:'31B',cost:'$0',tags:['multimodal','function-calling'],status:'ok',id:'openrouter/google/gemma-4-31b-it:free'},
+  {name:'MoonshotAI Kimi K2.6',provider:'moonshotai',free:true,context:'262K',params:'—',cost:'$0',tags:['coding','multi-agent'],status:'down',id:'openrouter/moonshotai/kimi-k2.6:free'},
+  {name:'DeepSeek V4 Flash',provider:'deepseek',free:true,context:'131K',params:'—',cost:'$0',tags:['fast','reasoning'],status:'ok',id:'openrouter/deepseek/deepseek-v4-flash:free'},
+  {name:'NVIDIA Nemotron Nano 9B V2',provider:'nvidia',free:true,context:'128K',params:'9B',cost:'$0',tags:['fast','reasoning'],status:'ok',id:'openrouter/nvidia/nemotron-nano-9b-v2:free'},
+  {name:'NVIDIA Nemotron Nano 12B 2 VL',provider:'nvidia',free:true,context:'128K',params:'12B',cost:'$0',tags:['multimodal','vision'],status:'ok',id:'openrouter/nvidia/nemotron-nano-12b-v2-vl:free'},
+  {name:'Google Gemma 4 26B A4B',provider:'google',free:true,context:'262K',params:'26B',cost:'$0',tags:['multimodal','efficient'],status:'ok',id:'openrouter/google/gemma-4-26b-a4b-it:free'}
+];
+
+function render(filter){
+  const grid=document.getElementById('grid');
+  let list=models;
+  if(filter==='free') list=list.filter(m=>m.free);
+  if(filter==='coding') list=list.filter(m=>m.tags.includes('coding'));
+  if(filter==='reasoning') list=list.filter(m=>m.tags.includes('reasoning'));
+  if(filter==='long-context') list=list.filter(m=>parseInt(m.context.replace(/[^\d]/g,''))>=500);
+  grid.innerHTML=list.map(m=>`
+    <div class="card">
+      <div class="card-header">
+        <h3 class="model-name"><span class="status-dot status-${m.status}"></span>${m.name}</h3>
+        <span class="badge ${m.free?'b-free':'b-paid'}">${m.free?'FREE':'Paid'}</span>
+      </div>
+      <div class="meta">${m.provider} • Context: ${m.context} • Params: ${m.params}</div>
+      <div class="stats">
+        <div class="stat"><div class="stat-val">${m.context}</div><div class="stat-label">Context</div></div>
+        <div class="stat"><div class="stat-val">${m.cost}</div><div class="stat-label">Cost</div></div>
+      </div>
+      <div>${m.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      <div class="copy-row">
+        <input readonly value="${m.id}">
+        <button onclick="navigator.clipboard.writeText('${m.id}');this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',1200)">Copy</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    render(btn.dataset.filter);
+  });
+});
+
+render('all');
+</script>
+</body>
+</html>

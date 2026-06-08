@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClawHub Store — AI Micro-Apps for Builders</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Inter', sans-serif; background-color: #0B1120; color: #E2E8F0; }
+  .gradient-text { background: linear-gradient(90deg, #22D3EE, #67E8F9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .card { background: linear-gradient(145deg, #0F172A 0%, #1E293B 100%); border: 1px solid rgba(34,211,238,0.15); transition: transform .15s ease, box-shadow .15s ease; }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(34,211,238,0.12); border-color: rgba(34,211,238,0.35); }
+  .btn-primary { background: linear-gradient(90deg, #06B6D4, #22D3EE); color: #0B1120; font-weight: 700; letter-spacing: .025em; transition: all .15s ease; }
+  .btn-primary:hover { filter: brightness(1.1); transform: scale(1.03); }
+  .glow { box-shadow: 0 0 20px rgba(34,211,238,0.25); }
+  #delivery-modal { display:none; position:fixed; inset:0; background:rgba(11,17,32,0.92); z-index:100; align-items:center; justify-content:center; }
+  #delivery-modal.active { display:flex; }
+  .modal-box { background: linear-gradient(145deg, #0F172A, #1E293B); border: 1px solid rgba(34,211,238,0.3); border-radius: 1rem; padding: 2rem; max-width: 420px; width: 90%; text-align:center; }
+</style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<nav class="border-b border-slate-800/60 bg-[#0B1120]/90 backdrop-blur sticky top-0 z-50">
+  <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <div class="w-8 h-8 rounded-lg bg-cyan-400/20 flex items-center justify-center text-cyan-300 font-extrabold text-sm">C</div>
+      <span class="font-bold text-lg tracking-tight text-slate-100">ClawHub</span>
+    </div>
+    <a href="https://discord.gg/clawd" target="_blank" class="text-xs text-slate-400 hover:text-cyan-300 transition">Join Discord →</a>
+  </div>
+</nav>
+
+<header class="text-center pt-16 pb-10 px-6">
+  <h1 class="text-4xl md:text-5xl font-extrabold mb-3">
+    <span class="gradient-text">ClawHub Store</span>
+  </h1>
+  <p class="text-slate-400 max-w-xl mx-auto text-sm md:text-base">Validated, single-file AI micro-apps. One-time purchase. Instant download. Zero dependencies.</p>
+</header>
+
+
+    <section class="max-w-6xl mx-auto px-6 pb-10">
+      <h2 class="text-2xl font-bold text-slate-100 mb-6"><span class="gradient-text">Ready to Buy</span> — Instant Access</h2>
+      <div class="grid md:grid-cols-3 gap-6">
+    <div class="card rounded-2xl p-6 flex flex-col relative overflow-hidden" id="card-daily_operator">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-70"></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">General</div>
+      <h2 class="text-xl font-bold text-slate-100 mb-2 leading-tight">Daily Operator</h2>
+      <p class="text-slate-400 text-sm mb-4 flex-1">Your content decision cockpit. Paste a research brief, get the platform, template, angle, and execution checklist in seconds.</p>
+      
+        <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" class="mt-auto">
+          <input type="hidden" name="cmd" value="_xclick">
+          <input type="hidden" name="business" value="anteek@iname.com">
+          <input type="hidden" name="item_name" value="Daily Operator">
+          <input type="hidden" name="amount" value="19.00">
+          <input type="hidden" name="currency_code" value="USD">
+          <input type="hidden" name="return" value="https://anteeknetshop.github.io/products/index.html#paid=daily_operator">
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Buy Now — $19</button>
+        </form>
+    </div>
+
+    <div class="card rounded-2xl p-6 flex flex-col relative overflow-hidden" id="card-prompt_template_library">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-70"></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">Content</div>
+      <h2 class="text-xl font-bold text-slate-100 mb-2 leading-tight">Prompt Template Library</h2>
+      <p class="text-slate-400 text-sm mb-4 flex-1">Prompt Template Library</p>
+      
+        <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" class="mt-auto">
+          <input type="hidden" name="cmd" value="_xclick">
+          <input type="hidden" name="business" value="anteek@iname.com">
+          <input type="hidden" name="item_name" value="Prompt Template Library">
+          <input type="hidden" name="amount" value="19.00">
+          <input type="hidden" name="currency_code" value="USD">
+          <input type="hidden" name="return" value="https://anteeknetshop.github.io/products/index.html#paid=prompt_template_library">
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Buy Now — $19</button>
+        </form>
+    </div>
+
+    <div class="card rounded-2xl p-6 flex flex-col relative overflow-hidden" id="card-research_to_content_converter">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-70"></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">Content</div>
+      <h2 class="text-xl font-bold text-slate-100 mb-2 leading-tight">Research-to-Content Converter</h2>
+      <p class="text-slate-400 text-sm mb-4 flex-1">Research-to-Content Converter</p>
+      
+        <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" class="mt-auto">
+          <input type="hidden" name="cmd" value="_xclick">
+          <input type="hidden" name="business" value="anteek@iname.com">
+          <input type="hidden" name="item_name" value="Research-to-Content Converter">
+          <input type="hidden" name="amount" value="19.00">
+          <input type="hidden" name="currency_code" value="USD">
+          <input type="hidden" name="return" value="https://anteeknetshop.github.io/products/index.html#paid=research_to_content_converter">
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Buy Now — $19</button>
+        </form>
+    </div>
+
+    <div class="card rounded-2xl p-6 flex flex-col relative overflow-hidden" id="card-webhookforge">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-70"></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">Devtools</div>
+      <h2 class="text-xl font-bold text-slate-100 mb-2 leading-tight">WebhookForge — Payload Builder &amp; Inspector</h2>
+      <p class="text-slate-400 text-sm mb-4 flex-1">Headline:</p>
+      
+        <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" class="mt-auto">
+          <input type="hidden" name="cmd" value="_xclick">
+          <input type="hidden" name="business" value="anteek@iname.com">
+          <input type="hidden" name="item_name" value="WebhookForge — Payload Builder &amp; Inspector">
+          <input type="hidden" name="amount" value="15.00">
+          <input type="hidden" name="currency_code" value="USD">
+          <input type="hidden" name="return" value="https://anteeknetshop.github.io/products/index.html#paid=webhookforge">
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Buy Now — $15</button>
+        </form>
+    </div>
+
+    <div class="card rounded-2xl p-6 flex flex-col relative overflow-hidden" id="card-configforge">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-70"></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">Devtools</div>
+      <h2 class="text-xl font-bold text-slate-100 mb-2 leading-tight">ConfigForge — OpenClaw Config Validator</h2>
+      <p class="text-slate-400 text-sm mb-4 flex-1">Headline:</p>
+      
+        <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" class="mt-auto">
+          <input type="hidden" name="cmd" value="_xclick">
+          <input type="hidden" name="business" value="anteek@iname.com">
+          <input type="hidden" name="item_name" value="ConfigForge — OpenClaw Config Validator">
+          <input type="hidden" name="amount" value="12.00">
+          <input type="hidden" name="currency_code" value="USD">
+          <input type="hidden" name="return" value="https://anteeknetshop.github.io/products/index.html#paid=configforge">
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Buy Now — $12</button>
+        </form>
+    </div>
+
+    <div class="card rounded-2xl p-6 flex flex-col relative overflow-hidden" id="card-appointment_aware_content_planner">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-70"></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">Content</div>
+      <h2 class="text-xl font-bold text-slate-100 mb-2 leading-tight">Appointment-Aware Content Planner</h2>
+      <p class="text-slate-400 text-sm mb-4 flex-1">Plan your daily content around your calendar — never miss a publish window again.</p>
+      
+        <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" class="mt-auto">
+          <input type="hidden" name="cmd" value="_xclick">
+          <input type="hidden" name="business" value="anteek@iname.com">
+          <input type="hidden" name="item_name" value="Appointment-Aware Content Planner">
+          <input type="hidden" name="amount" value="9.00">
+          <input type="hidden" name="currency_code" value="USD">
+          <input type="hidden" name="return" value="https://anteeknetshop.github.io/products/index.html#paid=appointment_aware_content_planner">
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Buy Now — $9</button>
+        </form>
+    </div>
+
+    <div class="card rounded-2xl p-6 flex flex-col relative overflow-hidden" id="card-automation_run_journal">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-70"></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">Automation</div>
+      <h2 class="text-xl font-bold text-slate-100 mb-2 leading-tight">Automation Run Journal</h2>
+      <p class="text-slate-400 text-sm mb-4 flex-1">Track daily automation pipeline outcomes in one lightweight log.</p>
+      
+        <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" class="mt-auto">
+          <input type="hidden" name="cmd" value="_xclick">
+          <input type="hidden" name="business" value="anteek@iname.com">
+          <input type="hidden" name="item_name" value="Automation Run Journal">
+          <input type="hidden" name="amount" value="9.00">
+          <input type="hidden" name="currency_code" value="USD">
+          <input type="hidden" name="return" value="https://anteeknetshop.github.io/products/index.html#paid=automation_run_journal">
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Buy Now — $9</button>
+        </form>
+    </div>
+
+    <div class="card rounded-2xl p-6 flex flex-col relative overflow-hidden" id="card-brief_quality_scorecard">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-70"></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">Content</div>
+      <h2 class="text-xl font-bold text-slate-100 mb-2 leading-tight">Brief Quality Scorecard</h2>
+      <p class="text-slate-400 text-sm mb-4 flex-1">Score your daily research brief before you repurpose it into content.</p>
+      
+        <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" class="mt-auto">
+          <input type="hidden" name="cmd" value="_xclick">
+          <input type="hidden" name="business" value="anteek@iname.com">
+          <input type="hidden" name="item_name" value="Brief Quality Scorecard">
+          <input type="hidden" name="amount" value="9.00">
+          <input type="hidden" name="currency_code" value="USD">
+          <input type="hidden" name="return" value="https://anteeknetshop.github.io/products/index.html#paid=brief_quality_scorecard">
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Buy Now — $9</button>
+        </form>
+    </div>
+
+    <div class="card rounded-2xl p-6 flex flex-col relative overflow-hidden" id="card-content_idea_formatter">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-70"></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">Content</div>
+      <h2 class="text-xl font-bold text-slate-100 mb-2 leading-tight">Content Idea Formatter</h2>
+      <p class="text-slate-400 text-sm mb-4 flex-1">Turn one raw research note into a Twitter thread and LinkedIn post — instantly.</p>
+      
+        <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" class="mt-auto">
+          <input type="hidden" name="cmd" value="_xclick">
+          <input type="hidden" name="business" value="anteek@iname.com">
+          <input type="hidden" name="item_name" value="Content Idea Formatter">
+          <input type="hidden" name="amount" value="9.00">
+          <input type="hidden" name="currency_code" value="USD">
+          <input type="hidden" name="return" value="https://anteeknetshop.github.io/products/index.html#paid=content_idea_formatter">
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Buy Now — $9</button>
+        </form>
+    </div>
+
+    <div class="card rounded-2xl p-6 flex flex-col relative overflow-hidden" id="card-content_tracker">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-70"></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">Content</div>
+      <h2 class="text-xl font-bold text-slate-100 mb-2 leading-tight">Content Performance Tracker</h2>
+      <p class="text-slate-400 text-sm mb-4 flex-1">Track every post across Twitter, LinkedIn, and YouTube in one simple dashboard.</p>
+      
+        <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" class="mt-auto">
+          <input type="hidden" name="cmd" value="_xclick">
+          <input type="hidden" name="business" value="anteek@iname.com">
+          <input type="hidden" name="item_name" value="Content Performance Tracker">
+          <input type="hidden" name="amount" value="9.00">
+          <input type="hidden" name="currency_code" value="USD">
+          <input type="hidden" name="return" value="https://anteeknetshop.github.io/products/index.html#paid=content_tracker">
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Buy Now — $9</button>
+        </form>
+    </div>
+
+    <div class="card rounded-2xl p-6 flex flex-col relative overflow-hidden" id="card-model_picker_dashboard">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-70"></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">Content</div>
+      <h2 class="text-xl font-bold text-slate-100 mb-2 leading-tight">Model Picker Dashboard</h2>
+      <p class="text-slate-400 text-sm mb-4 flex-1">Model Picker Dashboard</p>
+      
+        <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" class="mt-auto">
+          <input type="hidden" name="cmd" value="_xclick">
+          <input type="hidden" name="business" value="anteek@iname.com">
+          <input type="hidden" name="item_name" value="Model Picker Dashboard">
+          <input type="hidden" name="amount" value="9.00">
+          <input type="hidden" name="currency_code" value="USD">
+          <input type="hidden" name="return" value="https://anteeknetshop.github.io/products/index.html#paid=model_picker_dashboard">
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Buy Now — $9</button>
+        </form>
+    </div>
+
+    <div class="card rounded-2xl p-6 flex flex-col relative overflow-hidden" id="card-saas_factory_revenue_tracker">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-70"></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">Finance</div>
+      <h2 class="text-xl font-bold text-slate-100 mb-2 leading-tight">SaaS Factory Revenue Tracker</h2>
+      <p class="text-slate-400 text-sm mb-4 flex-1">Know your numbers before you ship.</p>
+      
+        <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" class="mt-auto">
+          <input type="hidden" name="cmd" value="_xclick">
+          <input type="hidden" name="business" value="anteek@iname.com">
+          <input type="hidden" name="item_name" value="SaaS Factory Revenue Tracker">
+          <input type="hidden" name="amount" value="9.00">
+          <input type="hidden" name="currency_code" value="USD">
+          <input type="hidden" name="return" value="https://anteeknetshop.github.io/products/index.html#paid=saas_factory_revenue_tracker">
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Buy Now — $9</button>
+        </form>
+    </div>
+
+    <div class="card rounded-2xl p-6 flex flex-col relative overflow-hidden" id="card-cron_guardian_zero">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-70"></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">Automation</div>
+      <h2 class="text-xl font-bold text-slate-100 mb-2 leading-tight">️ Cron Guardian — Zero</h2>
+      <p class="text-slate-400 text-sm mb-4 flex-1">Stop cron-job failures before they break your automation.</p>
+      
+        <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" class="mt-auto">
+          <input type="hidden" name="cmd" value="_xclick">
+          <input type="hidden" name="business" value="anteek@iname.com">
+          <input type="hidden" name="item_name" value="️ Cron Guardian — Zero">
+          <input type="hidden" name="amount" value="9.00">
+          <input type="hidden" name="currency_code" value="USD">
+          <input type="hidden" name="return" value="https://anteeknetshop.github.io/products/index.html#paid=cron_guardian_zero">
+          <button type="submit" class="btn-primary w-full py-3 rounded-xl text-sm font-bold">Buy Now — $9</button>
+        </form>
+    </div></div>
+    </section>
+    <section class="max-w-6xl mx-auto px-6 pb-20">
+      <h2 class="text-2xl font-bold text-slate-100 mb-6"><span class="gradient-text">Free Tools</span> — Zero Cost</h2>
+      <div class="grid md:grid-cols-3 gap-6">
+    <div class="card rounded-2xl p-6 flex flex-col relative overflow-hidden" id="card-markdown_previewer">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-70"></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">Content</div>
+      <h2 class="text-xl font-bold text-slate-100 mb-2 leading-tight">Markdown Previewer</h2>
+      <p class="text-slate-400 text-sm mb-4 flex-1">A live markdown previewer with dark navy and cyan theme, built as a single HTML file with zero dependencies.</p>
+      
+        <a href="./markdown-previewer/index.html" download="markdown-previewer.html" class="btn-primary w-full py-3 rounded-xl text-sm font-bold inline-block text-center">Download Free</a>
+    </div>
+
+    <div class="card rounded-2xl p-6 flex flex-col relative overflow-hidden" id="card-pomodoro_timer">
+      <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 to-blue-500 opacity-70"></div>
+      <div class="text-xs font-semibold uppercase tracking-wider text-cyan-400 mb-2">Content</div>
+      <h2 class="text-xl font-bold text-slate-100 mb-2 leading-tight">Pomodoro Timer</h2>
+      <p class="text-slate-400 text-sm mb-4 flex-1">A simple, zero-dependency HTML Pomodoro timer with dark navy and cyan theme for focused work sessions.</p>
+      
+        <a href="./pomodoro-timer/index.html" download="pomodoro-timer.html" class="btn-primary w-full py-3 rounded-xl text-sm font-bold inline-block text-center">Download Free</a>
+    </div></div>
+    </section>
+
+<div class="mt-auto border-t border-slate-800/60 py-6 text-center text-xs text-slate-500 px-6">
+  Payments processed securely via PayPal. Instant delivery within 5 minutes.
+  <span class="block mt-1 text-slate-600">Need help? <a href="https://discord.gg/clawd" class="text-cyan-400 hover:underline" target="_blank">Discord</a>.</span>
+</div>
+
+<!-- Auto-delivery modal -->
+<div id="delivery-modal">
+  <div class="modal-box">
+    <div class="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center mx-auto mb-4"><span class="text-emerald-400 text-2xl">✓</span></div>
+    <h3 class="text-xl font-bold text-slate-100 mb-2">Payment Confirmed</h3>
+    <p class="text-slate-400 text-sm mb-4">Thanks for your purchase. Your app is ready for download.</p>
+    <div id="dl-container" class="mb-4"></div>
+    <button onclick="document.getElementById('delivery-modal').classList.remove('active')" class="text-xs text-slate-400 hover:text-slate-200 underline">Close</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const hash = location.hash;
+  if(!hash) return;
+  const m = hash.match(/^#paid=(.+)$/);
+  if(!m) return;
+  const app = m[1];
+  fetch('./' + app + '/index.html')
+    .then(r => r.text())
+    .then(src => {
+      const blob = new Blob([src], {type:'text/html'});
+      const url = URL.createObjectURL(blob);
+      document.getElementById('dl-container').innerHTML = '<a href="' + url + '" download="' + app + '.html" class="btn-primary inline-block py-3 px-6 rounded-xl text-sm font-bold">Download ' + app.replace(/_/g,'-') + '.html</a><p class="text-xs text-slate-500 mt-2">Tip: Right-click → Save As if the download doesn't start automatically.</p>';
+      document.getElementById('delivery-modal').classList.add('active');
+    })
+    .catch(() => {
+      document.getElementById('dl-container').innerHTML = '<p class="text-rose-400 text-sm">Download unavailable. Contact support on Discord.</p>';
+      document.getElementById('delivery-modal').classList.add('active');
+    });
+})();
+</script>
+
+</body>
+</html>

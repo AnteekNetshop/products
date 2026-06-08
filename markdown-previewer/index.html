@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown Previewer</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;background:#0b1120;color:#c7d7e8;line-height:1.5;height:100vh;display:flex;align-items:center;justify-content:center}
+  .wrap{width:90%;max-width:800px;display:flex;gap:16px;background:#111c2e;border-radius:12px;border:1px solid #183044;overflow:hidden}
+  .pane{flex:1;display:flex;flex-direction:column;height:100%}
+  .pane header{padding:12px 16px;background:#00e5ff;color:#0b1120;font-weight:700;border-bottom:1px solid rgba(255,255,255,0.1)}
+  .pane textarea,.pane div{flex:1;padding:16px;overflow:auto;font-family:monospace;font-size:14px;resize:none;border:none;outline:none}
+  .pane textarea{background:#0b1120;color:#c7d7e8}
+  .pane div{background:#0b1120;color:#c7d7e8;line-height:1.6}
+  .pane div h1,.pane div h2,.pane div h3,.pane div h4,.pane div h5,.pane div h6{color:#fff;margin-top:1.5em;margin-bottom:0.5em}
+  .pane div p{margin:0 0 1em}
+  .pane div strong{color:#00e5ff}
+  .pane div em{color:#ff9e64}
+  .pane div code{background:#1a2430;color:#ff9e64;padding:2px 4px;border-radius:3px;font-size:0.9em}
+  .pane div pre{background:#1a2430;padding:10px;border-radius:6px;overflow:auto}
+  .pane div pre code{background:none;color:#fff;padding:0}
+  .pane div ul,.pane div ol{margin:1em 0;padding-left:2em}
+  .pane div li{margin:0.5em 0}
+  .pane div a{color:#00e5ff;text-decoration:underline}
+  .pane div blockquote{border-left:3px solid #00e5ff;padding-left:12px;color:#8fa8bf;margin:1em 0}
+  .pane div hr{border:0;border-top:1px solid #223;margin:1.5em 0}
+  .pane div table{border-collapse:collapse;width:100%;margin:1em 0}
+  .pane div th,.pane div td{border:1px solid #223;padding:8px;text-align:left}
+  .pane div th{background:#1a2430}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="pane">
+    <header>Markdown Input</header>
+    <textarea id="input" placeholder="# Write your markdown here...
+## Features
+- Live preview
+- Dark theme
+- Zero dependency
+
+**Bold** and *italic* text.
+
+`inline code`
+
+```
+code block
+```
+
+[Links](http://example.com)
+"></textarea>
+  </div>
+  <div class="pane">
+    <header>Live Preview</header>
+    <div id="output"></div>
+  </div>
+</div>
+
+<script>
+const input = document.getElementById('input');
+const output = document.getElementById('output');
+
+function renderMarkdown(md) {
+  // Escape HTML
+  let html = md.replace(/[&<>"']/g, tag => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[tag]));
+  
+  // Code blocks (triple backticks)
+  html = html.replace(/```([\s\S]*?)```/g, (match, code) => {
+    return `<pre><code>${code}</code></pre>`;
+  });
+  
+  // Inline code
+  html = html.replace(/`([^`]+)`/g, (match, code) => {
+    return `<code>${code}</code>`;
+  });
+  
+  // Blockquotes
+  html = html.replace(/^>\s*(.*)$/gm, (match, p1) => {
+    return `<blockquote>${p1}</blockquote>`;
+  });
+  
+  // Headings
+  html = html.replace(/^#\s+(.*$)/gm, '<h1>$1</h1>');
+  html = html.replace(/^##\s+(.*$)/gm, '<h2>$1</h2>');
+  html = html.replace(/^###\s+(.*$)/gm, '<h3>$1</h3>');
+  html = html.replace(/^####\s+(.*$)/gm, '<h4>$1</h4>');
+  html = html.replace(/^#####\s+(.*$)/gm, '<h5>$1</h5>');
+  html = html.replace(/^######\s+(.*$)/gm, '<h6>$1</h6>');
+  
+  // Bold and italic
+  html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+  
+  // Links
+  html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+  
+  // Lists (unordered)
+  html = html.replace(/^-\s+(.*$)/gm, (match, p1) => {
+    // We'll need to group consecutive list items
+    return `<li>${p1}</li>`;
+  });
+  
+  // Process list items to wrap in <ul>
+  html = html.replace(/(<li>.*<\/li>)/gms, (match, listItems) => {
+    return `<ul>${listItems}</ul>`;
+  });
+  
+  // Ordered lists (simplified)
+  html = html.replace(/^(\d+)\.\s+(.*$)/gm, (match, num, text) => {
+    return `<li>${text}</li>`;
+  });
+  
+  html = html.replace(/(<li>.*<\/li>)/gms, (match, listItems) => {
+    return `<ol>${listItems}</ol>`;
+  });
+  
+  // Paragraphs: wrap lines that are not block elements in <p>
+  html = html.split('\n').map(line => {
+    if (line.trim() === '') return '';
+    if (line.match(/^<(h[1-6]|ul|ol|li|blockquote|pre|code)/)) return line;
+    return `<p>${line}</p>`;
+  }).join('\n');
+  
+  // Clean up: remove empty paragraphs, ensure proper nesting
+  html = html.replace(/<p><\/p>/g, '');
+  
+  return html;
+}
+
+function updatePreview() {
+  output.innerHTML = renderMarkdown(input.value);
+}
+
+input.addEventListener('input', updatePreview);
+input.addEventListener('keyup', updatePreview);
+
+// Initialize
+updatePreview();
+</script>
+</body>
+</html>

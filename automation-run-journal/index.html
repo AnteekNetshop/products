@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Automation Run Journal</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 1100px; margin: 24px auto; padding: 0 12px; }
+    .card { border: 1px solid #ddd; border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    input, textarea, button, select { padding:8px; }
+    textarea { width: 320px; height: 56px; }
+    table { border-collapse: collapse; width:100%; }
+    th, td { border:1px solid #ddd; padding:8px; text-align:left; }
+    .PASS { color: green; font-weight:bold; }
+    .WARN { color: #b27a00; font-weight:bold; }
+    .FAIL { color: red; font-weight:bold; }
+  </style>
+</head>
+<body>
+  <h1>Automation Run Journal</h1>
+  <div class="card" id="today"></div>
+  <div class="card" id="streaks"></div>
+  <div class="card" id="last7"></div>
+
+<script>
+let state;
+async function load(){
+  state = await (await fetch('/api/state')).json();
+  render();
+}
+function statusButtons(pid,current){
+  return ['PASS','WARN','FAIL'].map(s=>`<button onclick="setStatus('${pid}','${s}')" class="${s}">${s}${current===s?' ✓':''}</button>`).join(' ')
+}
+async function setStatus(pid,status){
+  const ts = document.getElementById(`ts-${pid}`).value;
+  const note = document.getElementById(`note-${pid}`).value;
+  const nextAction = document.getElementById(`next-${pid}`).value;
+  const owner = document.getElementById(`owner-${pid}`).value;
+  await fetch('/api/update',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pipelineId:pid,status,timestamp:ts,note,nextAction,owner})});
+  await load();
+}
+function render(){
+  const t = document.getElementById('today');
+  t.innerHTML = `<h2>Today Overview (${state.today})</h2>` + state.pipelines.map(p=>{
+    const e = state.todayEntries[p.id] || {};
+    return `<div class='card'><h3>${p.name}</h3>
+      <div class='row'>${statusButtons(p.id,e.status)}</div>
+      <div class='row'>
+        <label>Run timestamp <input id='ts-${p.id}' value='${e.timestamp||new Date().toISOString()}' /></label>
+        <label>Owner <input id='owner-${p.id}' value='${e.owner||'Jacques'}' /></label>
+      </div>
+      <div class='row'>
+        <textarea id='note-${p.id}' placeholder='Short note'>${e.note||''}</textarea>
+        <textarea id='next-${p.id}' placeholder='Next action'>${e.nextAction||''}</textarea>
+      </div>
+      <div>Current status: <span class='${e.status||''}'>${e.status||'-'}</span></div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('streaks').innerHTML = '<h2>Streaks (consecutive PASS days)</h2>' +
+    '<ul>' + state.pipelines.map(p=>`<li><b>${p.name}</b>: ${state.streaks[p.id]||0}</li>`).join('') + '</ul>' +
+    `<p><a href='/api/export.csv'>Export last 30 days (CSV)</a></p>`;
+
+  const headers = state.pipelines.map(p=>`<th>${p.name}</th>`).join('');
+  const rows = state.last7Days.map(d=>`<tr><td>${d.date}</td>`+state.pipelines.map(p=>`<td class='${d.pipelines[p.id]}'>${d.pipelines[p.id]}</td>`).join('')+`</tr>`).join('');
+  document.getElementById('last7').innerHTML = `<h2>Last 7 Days</h2><table><tr><th>Date</th>${headers}</tr>${rows}</table>`;
+}
+load();
+</script>
+</body>
+</html>

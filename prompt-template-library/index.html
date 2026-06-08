@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prompt Template Library</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{--bg:#0b1120;--panel:#111c2e;--border:#183044;--text:#c7d7e8;--text-dim:#7a8fa8;--accent:#00e5ff;--accent-dim:#00b8cc;--success:#2ecc71;--warn:#f5a623}
+  body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh}
+  .wrap{max-width:1100px;margin:0 auto;padding:24px}
+  header{margin-bottom:20px}
+  h1{margin:0;font-size:24px;color:#fff}
+  .sub{color:var(--text-dim);margin:6px 0 0}
+  .search{width:100%;padding:12px 14px;border-radius:10px;border:1px solid var(--border);background:#0b1120;color:var(--text);font-size:14px;margin:16px 0}
+  .search:focus{outline:none;border-color:var(--accent)}
+  .cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .cat-btn{background:#0e3451;color:#b6d6f0;border:1px solid var(--border);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:13px}
+  .cat-btn.active{background:var(--accent);color:#0b1120;font-weight:800}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px}
+  .card-title{margin:0 0 8px;font-size:15px;color:#fff;display:flex;align-items:center;gap:8px}
+  .card-meta{font-size:12px;color:var(--text-dim);margin-bottom:10px}
+  .prompt-box{background:#0b1120;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:13px;white-space:pre-wrap;max-height:160px;overflow:auto;margin-bottom:10px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{background:var(--accent);color:#0b1120;border:0;border-radius:8px;padding:8px 12px;font-weight:800;cursor:pointer;font-size:12px}
+  .btn:hover{background:var(--accent-dim)}
+  .btn.secondary{background:#0e3451;color:#b6d6f0}
+  .btn.secondary:hover{background:#154e78}
+  .hint{color:var(--success);font-size:12px;margin-left:auto;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🗂️ Prompt Template Library</h1>
+    <p class="sub">Copy-ready prompts for stock research, content creation, ethical audits, and OpenClaw ops.</p>
+  </header>
+
+  <input class="search" id="search" placeholder="Search prompts...">
+
+  <div class="cats" id="cats"></div>
+
+  <div id="list"></div>
+</div>
+
+<script>
+const templates=[
+  {cat:'Stock Research',title:'Daily Stock Brief — Deep Dive',meta:'Research assistant • 5-bullet summary + moat score',prompt:`Analyze [TICKER] using the following framework:
+
+1. Revenue/Earnings: Latest quarter vs consensus, YoY growth, margin expansion/contraction
+2. Competitive Moat: What protects this business from competitors? Score 1-10 with justification.
+3. Catalysts: List upcoming events (product launches, earnings, regulatory decisions) that could move the stock in the next 30-90 days.
+4. Risks: Top 3 risks with severity (Low/Medium/High) and probability.
+5. Portfolio Action: Buy/Hold/Sell with conviction level (1-10) and position sizing recommendation.
+
+Format as a concise brief. Include one key chart or data point to watch.`},
+
+  {cat:'Stock Research',title:'Moat Scanner — Competitive Positioning',meta:'Identify durable advantages for any company',prompt:`Evaluate the competitive moat of [COMPANY].
+
+Categories to assess (score each 1-10):
+- Brand Power
+- Network Effects
+- Switching Costs
+- Cost Advantages (scale, location, process)
+- Intellectual Property / Patents
+- Regulatory / Licensing Barriers
+- Data / Proprietary Assets
+
+Overall Moat Score: [average of above]
+Verdict: Wide / Narrow / None
+Key Risk to Moat: [specific threat]`},
+
+  {cat:'Content Creation',title:'Twitter/X Thread from Research',meta:'5-tweet thread with hook + data + CTA',prompt:`Turn this research into a high-engagement Twitter/X thread:
+
+[PASTE RESEARCH HERE]
+
+Rules:
+- Tweet 1: Hook that creates curiosity or challenges a belief. Max 280 chars.
+- Tweet 2-4: One key insight per tweet. Use numbers, percentages, or bold claims.
+- Tweet 5: CTA (follow, reply, or read the full brief). Include 2 relevant hashtags.
+
+Each tweet must stand alone but flow together.`},
+
+  {cat:'Content Creation',title:'LinkedIn Post — Professional Angle',meta:'3-paragraph format • Story + insight + question',prompt:`Convert this research into a LinkedIn post:
+
+[PASTE RESEARCH HERE]
+
+Structure:
+- Paragraph 1: Story hook or counter-intuitive observation (2-3 sentences)
+- Paragraph 2: The data/insight that supports it (1-2 sentences, 1 key number)
+- Paragraph 3: Personal takeaway or question to drive comments
+
+Include 3 hashtags. Tone: authoritative but conversational.`},
+
+  {cat:'Content Creation',title:'YouTube Shorts Script',meta:'30-60 sec • Hook + body + CTA',prompt:`Create a YouTube Shorts script from this research:
+
+[PASTE RESEARCH HERE]
+
+Format:
+[HOOK — 0-3 sec]
+"[Shocking or curiosity-driven opening line]"
+
+[BODY — 10-45 sec]
+• Point 1: [key fact, max 15 words]
+• Point 2: [supporting data]
+• Point 3: [implication or contrast]
+
+[CTA — 50-60 sec]
+"If this saved you time, subscribe and hit the bell for daily AI stock briefs."
+
+[ON-SCREEN]
+List visual elements to show (charts, tickers, faces).`},
+
+  {cat:'Content Creation',title:'Newsletter Snippet',meta:'Substack/Beehiiv ready • 2 paragraphs + takeaway',prompt:`Draft a newsletter snippet from this research:
+
+[PASTE RESEARCH HERE]
+
+Format:
+- Headline: [compelling, specific, under 10 words]
+- Lead: [2-3 sentences explaining why this matters NOW]
+- Body: [2-3 supporting facts or quotes]
+- Takeaway: [1 sentence actionable insight]
+- Forward CTA: ["Forward this to someone who trades on fundamentals."]`},
+
+  {cat:'OpenClaw Ops',title:'Cron Job Diagnostic',meta:'Troubleshoot failing cron jobs',prompt:`My OpenClaw cron job [JOB_NAME] is [failing/timing out/not delivering].
+
+Checklist to diagnose:
+1. Model status: Is the primary model rate-limited or down? Check alternatives.
+2. Fallback chain: Are fallbacks hitting the same failed provider?
+3. Schedule overlap: Is this job firing at the same time as 5+ other jobs on the same model?
+4. Payload size: Is the prompt + context exceeding the model's context window?
+5. Delivery channel: Is Discord/email/slack connectivity healthy?
+6. Timeout: Is the timeoutSeconds config shorter than the model needs?
+
+Provide a severity rating (1-10), root cause, and 3 specific fixes ranked by speed.`},
+
+  {cat:'OpenClaw Ops',title:'Model Diversification Audit',meta:'Spread load across providers',prompt:`Audit my cron job model assignments for concentration risk.
+
+Current jobs:
+[PASTE CRON JOB LIST WITH MODELS]
+
+Analyze:
+1. What percentage of jobs rely on each provider (OpenRouter, Google, NVIDIA, etc.)?
+2. Which time blocks have 3+ jobs hitting the same model simultaneously?
+3. Which jobs lack fallbacks or have redundant fallback chains?
+4. Recommend a rebalanced model map with specific model IDs for each job.
+5. Suggest 2 backup models per primary that have NOT been used recently.`},
+
+  {cat:'Ethics / Compliance',title:'AI Ethics Pre-Flight Check',meta:'Before launching any AI product',prompt:`For the AI product described below, run an ethics pre-flight:
+
+[PRODUCT DESCRIPTION]
+
+Check against these principles:
+1. Human-Centered Design — Does this augment human judgment or replace it dangerously?
+2. Radical Transparency — Can users see how decisions are made?
+3. Inclusive by Default — Does it work equitably across demographics?
+4. Privacy as a Right — What data is collected, stored, shared? Is consent explicit?
+5. Environmental Responsibility — What is the estimated compute/energy cost per use?
+6. Accountability — Who is responsible if the AI causes harm?
+7. Community Ownership — Do users have a voice in product evolution?
+
+Score each: PASS / WARNING / FAIL with justification and remediation steps.`},
+
+  {cat:'Ethics / Compliance',title:'Bias Audit Request',meta:'Surface potential bias in model outputs',prompt:`Audit the following AI system or prompt for bias risks:
+
+[SYSTEM PROMPT OR PRODUCT DESCRIPTION]
+
+Dimensions to audit:
+- Demographic bias (age, gender, race, geography)
+- Socioeconomic bias (assumptions about income, education, access)
+- Temporal bias (training data recency, trend assumptions)
+- Representation bias (who is included/excluded in training data)
+- Feedback loop risk (does the system reinforce its own biases over time?)
+
+Flag any HIGH or CRITICAL issues. Suggest specific prompt modifications or guardrails.`},
+
+  {cat:'R&D / Strategy',title:'SaaS Micro-App Opportunity Scan',meta:'Identify $9-$299 micro-SaaS ideas from trends',prompt:`Given these signals:
+[PASTE TRENDS, NEWS, OR MARKET DATA]
+
+Generate 3 micro-SaaS ideas ($9-$99 one-time price point) that:
+1. Solve a specific pain point for a narrow ICP (ideal customer profile)
+2. Can be built as a zero-dependency HTML app or lightweight script
+3. Align with the "AI Tech for Good" mission (ethical, inclusive, transparent)
+4. Have a clear 30-second demo story
+
+For each idea provide:
+- Name + one-line value prop
+- ICP + where to find them
+- Core workflow (3 steps max)
+- Why now (trend urgency)
+- Estimated hours to MVP`}
+];
+
+const cats=[...new Set(templates.map(t=>t.cat))];
+let activeCat='All';
+
+function render(){
+  const q=document.getElementById('search').value.toLowerCase();
+  const list=document.getElementById('list');
+  let filtered=templates;
+  if(activeCat!=='All') filtered=filtered.filter(t=>t.cat===activeCat);
+  if(q) filtered=filtered.filter(t=>(t.title+' '+t.meta+' '+t.cat).toLowerCase().includes(q));
+
+  list.innerHTML=filtered.map((t,i)=>`
+    <div class="card">
+      <h3 class="card-title"><span style="color:#00e5ff">▸</span> ${t.title}</h3>
+      <div class="card-meta">${t.cat} • ${t.meta}</div>
+      <div class="prompt-box" id="prompt-${i}">${t.prompt.replace(/</g,'&lt;')}</div>
+      <div class="actions">
+        <button class="btn" onclick="copyPrompt(${i})">📋 Copy Prompt</button>
+        <button class="btn secondary" onclick="copyForLLM(${i})">▶ Send to LLM</button>
+        <span class="hint" id="hint-${i}">Copied!</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function copyPrompt(i){
+  navigator.clipboard.writeText(templates[i].prompt).then(()=>{
+    const h=document.getElementById('hint-'+i);h.style.display='inline';
+    setTimeout(()=>h.style.display='none',1500);
+  });
+}
+
+function copyForLLM(i){
+  const text=`Use this prompt template:\n\n---\n${templates[i].prompt}\n---\n\nExecute it now.`;
+  navigator.clipboard.writeText(text).then(()=>{
+    const h=document.getElementById('hint-'+i);h.style.display='inline';h.textContent='Copied for LLM!';
+    setTimeout(()=>{h.style.display='none';h.textContent='Copied!';},1500);
+  });
+}
+
+function renderCats(){
+  const c=document.getElementById('cats');
+  c.innerHTML=['All',...cats].map(c=>`
+    <button class="cat-btn ${c===activeCat?'active':''}" onclick="setCat('${c}')">${c}</button>
+  `).join('');
+}
+window.setCat=(c)={>activeCat=c;renderCats();render();};
+
+document.getElementById('search').addEventListener('input',render);
+renderCats();
+render();
+</script>
+</body>
+</html>

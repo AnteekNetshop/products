@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Research-to-Content Converter</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  :root{
+    --bg:#0b1120;
+    --panel:#111c2e;
+    --border:#183044;
+    --text:#c7d7e8;
+    --text-dim:#7a8fa8;
+    --accent:#00e5ff;
+    --accent-dim:#00b8cc;
+    --danger:#ff4757;
+    --success:#2ecc71;
+    --warn:#f5a623;
+  }
+  body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh}
+  .wrap{max-width:1200px;margin:0 auto;padding:24px}
+  header{margin-bottom:24px}
+  h1{margin:0;font-size:24px;color:#fff}
+  p.sub{color:var(--text-dim);margin:6px 0 0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px}
+  .card h3{margin:0 0 12px;font-size:15px;color:#fff;display:flex;align-items:center;gap:8px}
+  .card h3 .tag{font-size:11px;padding:3px 8px;border-radius:6px;background:#0a3a2b;color:var(--success);border:1px solid #1a6649;font-weight:700}
+  textarea{width:100%;min-height:180px;background:#0b1120;border:1px solid var(--border);border-radius:10px;padding:12px;color:var(--text);font-size:14px;resize:vertical}
+  textarea:focus{outline:none;border-color:var(--accent)}
+  .btn{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#0b1120;border:0;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer;font-size:13px}
+  .btn:hover{background:var(--accent-dim)}
+  .btn.secondary{background:#0e3451;color:#b6d6f0}
+  .btn.secondary:hover{background:#154e78}
+  .btn.small{padding:6px 10px;font-size:12px}
+  .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .output{background:#0b1120;border:1px solid var(--border);border-radius:10px;padding:12px;min-height:140px;font-size:13px;white-space:pre-wrap;overflow:auto;max-height:300px}
+  .copy-hint{color:var(--success);font-size:12px;margin-top:6px;display:none}
+  .panel{margin-bottom:14px}
+  .panel-title{font-size:13px;color:var(--text-dim);margin-bottom:4px}
+  .meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .chip{background:#0b1120;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--text-dim)}
+  .chip span{color:var(--accent);font-weight:700}
+  .progress{height:6px;background:#0b1120;border-radius:3px;overflow:hidden;margin:10px 0}
+  .progress>div{height:100%;background:var(--accent);border-radius:3px;transition:width .3s}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Research-to-Content Converter</h1>
+    <p class="sub">Paste a research brief. Get Twitter thread, LinkedIn post, and YouTube Shorts script instantly.</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h3>📄 Input <span class="tag">Research Brief</span></h3>
+      <textarea id="input" placeholder="Paste your research brief here...
+
+Example:
+• Stock: NVDA up 12% on AI demand
+• Revenue beat by $2B
+• New data-center chips launching Q3
+• Competitive moat widening vs AMD"></textarea>
+      <div class="meta" id="meta"></div>
+      <div class="actions">
+        <button class="btn" onclick="convert()">⚡ Convert to Content</button>
+        <button class="btn secondary small" onclick="loadExample()">Load Example</button>
+        <button class="btn secondary small" onclick="clearAll()">Clear</button>
+      </div>
+      <div class="progress hidden" id="progress"><div style="width:0%"></div></div>
+    </div>
+
+    <div class="card">
+      <h3>📊 Analysis</h3>
+      <div class="panel">
+        <div class="panel-title">Detected Key Points</div>
+        <div class="output" id="analysis">Waiting for input...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid" style="margin-top:16px">
+    <div class="card">
+      <h3>🐦 Twitter / X Thread</h3>
+      <div class="panel-title">~280 chars per tweet • Hook + Body + CTA</div>
+      <div class="output" id="twitter">Output will appear here...</div>
+      <div class="actions">
+        <button class="btn secondary small" onclick="copyText('twitter')">📋 Copy Thread</button>
+        <span class="copy-hint" id="hint-twitter">Copied!</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>💼 LinkedIn Post</h3>
+      <div class="panel-title">Professional tone • 3 paragraphs • Hashtags</div>
+      <div class="output" id="linkedin">Output will appear here...</div>
+      <div class="actions">
+        <button class="btn secondary small" onclick="copyText('linkedin')">📋 Copy Post</button>
+        <span class="copy-hint" id="hint-linkedin">Copied!</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>🎬 YouTube Shorts Script</h3>
+      <div class="panel-title">30–60 sec • Hook + Body + CTA + visual cues</div>
+      <div class="output" id="youtube">Output will appear here...</div>
+      <div class="actions">
+        <button class="btn secondary small" onclick="copyText('youtube')">📋 Copy Script</button>
+        <span class="copy-hint" id="hint-youtube">Copied!</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>📝 Newsletter Snippet</h3>
+      <div class="panel-title">Paragraph format • Ready for Substack/Beehiiv</div>
+      <div class="output" id="newsletter">Output will appear here...</div>
+      <div class="actions">
+        <button class="btn secondary small" onclick="copyText('newsletter')">📋 Copy Snippet</button>
+        <span class="copy-hint" id="hint-newsletter">Copied!</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function loadExample(){
+  document.getElementById('input').value = `📊 NVIDIA (NVDA) Q2 2026 Earnings Deep Dive
+
+Key Headlines:
+• Revenue: $38.2B (+122% YoY), beating consensus by $2.1B
+• Data Center revenue: $32.6B (+156% YoY) — the primary growth engine
+• New Blackwell Ultra chips sampling in Q3; production ramp Q4
+• Gross margin expanded to 78.4% (+340bps) on richer mix
+• Guidance: Q3 revenue $42B ±2%, well above Street at $39B
+
+Competitive Context:
+• AMD MI350 ramping slower than expected; NVIDIA maintaining 85%+ share in AI training
+• Custom silicon (Google TPU, Amazon Trainium) gaining in inference, but training still NVDA-dominated
+• China export restrictions remain headwind; management guiding H20 down ~50% sequentially
+
+Management Commentary:
+• "We are entering the inference scaling law era — compute per dollar matters more than ever."
+• Hyperscaler demand remains "insatiable"; backlogs extend into 2027
+• Sovereign AI builds (Middle East, Southeast Asia) new incremental demand driver
+
+Risks to Watch:
+• Concentration risk: 45% of revenue from top 4 customers
+• Blackwell yield challenges could push out revenue recognition
+• Regulatory: EU AI Act compliance costs uncertain
+
+Bottom Line: NVIDIA is compounding its data-center moat through vertical integration (hardware + CUDA + networking). Short-term volatility likely; long-term AI infrastructure positioning remains dominant.`;
+}
+
+function clearAll(){
+  document.getElementById('input').value = '';
+  ['analysis','twitter','linkedin','youtube','newsletter','meta'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.innerHTML = id==='meta' ? '' : 'Waiting for input...';
+  });
+}
+
+function copyText(id){
+  const text = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    const hint=document.getElementById('hint-'+id);
+    hint.style.display='inline';
+    setTimeout(()=>hint.style.display='none',1500);
+  });
+}
+
+function analyze(text){
+  const sentences = text.replace(/[•\-\*]/g,' ').split(/\n|\.\s+/).filter(s=>s.trim().length>10);
+  const bullets = text.split('\n').filter(l=>/^[\s]*[•\-\*\d]/.test(l)).map(l=>l.replace(/^[\s]*[•\-\*\d]+\.?\s*/,''));
+  const numbers = text.match(/\$[\d,.]+[BTM]|\d+[%\s]+(YoY|QoQ|bps|basis points)|\d+\.\d+/g)||[];
+  const allPoints = [...new Set([...bullets, ...sentences.slice(0,8)])].slice(0,10);
+  return {points:allPoints, numbers, hasNumbers:numbers.length>0, length:text.length};
+}
+
+function buildTwitter(analysis, raw){
+  const pts = analysis.points.slice(0,5);
+  if(!pts.length) return 'No key points detected. Paste a research brief with bullet points or clear sentences.';
+  const hook = pts[0].length>120 ? pts[0].slice(0,117)+'...' : pts[0];
+  let thread = `1/ 🧵 ${hook}\n\n`;
+  pts.slice(1).forEach((p,i)=>{
+    const t = p.length>270 ? p.slice(0,267)+'...' : p;
+    thread += `${i+2}/ ${t}\n\n`;
+  });
+  thread += `${pts.length+1}/ Bottom line: ${analysis.points[analysis.points.length-1] || 'Research your own convictions.'}\n\n`;
+  thread += `${pts.length+2}/ Follow for daily AI/fintech research briefs. #MoatWatch #NVDA`;
+  return thread;
+}
+
+function buildLinkedIn(analysis, raw){
+  const pts = analysis.points;
+  if(!pts.length) return 'Paste a research brief to generate a LinkedIn post.';
+  const title = pts[0];
+  const body = pts.slice(1,4).join('. ');
+  const takeaway = pts[pts.length-1] || 'Stay sharp. Research beats noise.';
+  return `${title}
+
+${body}
+
+My takeaway: ${takeaway}
+
+——
+
+What metrics do you watch before increasing position size? Drop a comment.
+
+#AIInvesting #Fintech #MarketResearch #DataDriven`;
+}
+
+function buildYouTube(analysis, raw){
+  const pts = analysis.points.slice(0,4);
+  if(!pts.length) return 'Paste a research brief to generate a script.';
+  const hook = pts[0].slice(0,90);
+  return `[🎬 HOOK - 0-3 sec]
+"${hook} — here's what the numbers actually say."
+
+[📊 BODY - 10-45 sec]
+${pts.slice(1).map((p,i)=>`• ${p.slice(0,120)}`).join('\n')}
+
+[🎯 CTA - 50-60 sec]
+"If you want these briefs before the market opens, hit subscribe and the bell."
+
+[📝 ON-SCREEN]
+Show revenue chart / YoY growth callout / competitive positioning graphic`;
+}
+
+function buildNewsletter(analysis, raw){
+  const pts = analysis.points.slice(0,6);
+  if(!pts.length) return 'Paste a research brief to generate a newsletter snippet.';
+  const title = pts[0];
+  return `${title}
+
+${pts.slice(1).join('. ')}
+
+That's it for today. If this saved you 20 minutes of reading, forward it to someone who trades on fundamentals.
+
+—`;
+}
+
+function convert(){
+  const input = document.getElementById('input').value.trim();
+  if(!input){alert('Paste a research brief first.');return;}
+  const progress=document.getElementById('progress');
+  progress.classList.remove('hidden');
+  progress.children[0].style.width='30%';
+  setTimeout(()=>{
+    const a=analyze(input);
+    progress.children[0].style.width='70%';
+    setTimeout(()=>{
+      document.getElementById('analysis').innerHTML = a.points.map((p,i)=>`<div style="margin-bottom:6px;"><span style="color:var(--accent);font-weight:800;">${i+1}.</span> ${p}</div>`).join('');
+      document.getElementById('twitter').textContent = buildTwitter(a,input);
+      document.getElementById('linkedin').textContent = buildLinkedIn(a,input);
+      document.getElementById('youtube').textContent = buildYouTube(a,input);
+      document.getElementById('newsletter').textContent = buildNewsletter(a,input);
+      document.getElementById('meta').innerHTML = `<div class="chip">Points: <span>${a.points.length}</span></div><div class="chip">Numbers: <span>${a.numbers.length}</span></div><div class="chip">Chars: <span>${a.length}</span></div>`;
+      progress.children[0].style.width='100%';
+      setTimeout(()=>progress.classList.add('hidden'),400);
+    },200);
+  },200);
+}
+</script>
+</body>
+</html>
